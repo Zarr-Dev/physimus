@@ -618,7 +618,7 @@ function Discover({language,onOpen}:{language:Language;onOpen:(id:LabId)=>void})
       <div className="section-heading"><div><span className="eyebrow">{w.featured}</span><h2>{w.collection}</h2><p>{w.collectionText}</p></div><span className="lab-count">{labs.length} {w.experiments}</span></div>
       <div className="lab-grid">{labs.map((lab,i)=><LabCard key={lab.id} lab={lab} language={language} index={i} onOpen={onOpen}/>)}</div>
     </section>
-    <footer className="page-footer"><Brand/><span>Physics Laboratory for Anyone.</span><span>IMAGINE · EXPERIMENT · DISCOVER</span></footer>
+    <footer className="page-footer"><Brand/><span className="footer-tagline">Physics Laboratory for Anyone.</span><span className="footer-founder" aria-label="Founder and creator: Khairul Azhar Kurniawan"><span className="footer-founder-label">FOUNDER &amp; CREATOR</span><strong>Khairul Azhar Kurniawan</strong></span><span className="footer-manifesto">IMAGINE · EXPERIMENT · DISCOVER</span></footer>
   </main>;
 }
 

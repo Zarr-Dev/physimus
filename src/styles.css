@@ -71,7 +71,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .page-footer{min-height:82px;display:flex;align-items:center;gap:22px;border-top:1px solid var(--line);color:#8d9bac;font-size:12px}
 .page-footer .brand{margin-right:auto;font-size:20px}
 .page-footer .brand-mark{width:32px;height:32px;border-radius:9px}
-.page-footer>span:last-child{font-size:9px;font-weight:700;letter-spacing:1.1px}
+.page-footer .footer-founder{display:flex;align-items:center;gap:7px;min-width:0;color:#8d9bac;font-size:11px;line-height:1.5}
+.page-footer .footer-founder-label{color:#9aa8b6;font-size:8px;font-weight:800;letter-spacing:.9px;white-space:nowrap}
+.page-footer .footer-founder strong{color:#49617a;font-size:12px;font-weight:750;white-space:nowrap}
+.page-footer .footer-manifesto{font-size:9px;font-weight:700;letter-spacing:1.1px}
 
 .workspace-page{max-width:1800px;margin:0 auto;padding:30px clamp(18px,4vw,65px) 55px}
 .workspace-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:30px;margin-bottom:25px}
@@ -193,7 +196,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   .sandbox-builder{grid-template-columns:1fr}.sandbox-preview{min-height:300px}
 }
 @media(max-width:540px) and (hover:none) and (pointer:coarse){
-  .page-shell{padding:0 18px}.topbar{padding:11px 15px}.nav-link{gap:5px;padding:0 5px;font-size:10px}.nav-link svg{width:14px}.hero{padding-top:43px}.hero h1{font-size:51px;letter-spacing:-3px}.hero-content>p{font-size:14px}.hero-art svg{min-height:260px}.section-heading h2{font-size:31px}.section-heading p{font-size:13px}.lab-grid{grid-template-columns:1fr}.lab-card{min-height:300px}.lab-collection{padding:40px 0 55px}.page-footer{flex-wrap:wrap;padding:16px 0;gap:10px}.page-footer>span:nth-child(2){display:none}.page-footer>span:last-child{margin-left:auto;font-size:8px}
+  .page-shell{padding:0 18px}.topbar{padding:11px 15px}.nav-link{gap:5px;padding:0 5px;font-size:10px}.nav-link svg{width:14px}.hero{padding-top:43px}.hero h1{font-size:51px;letter-spacing:-3px}.hero-content>p{font-size:14px}.hero-art svg{min-height:260px}.section-heading h2{font-size:31px}.section-heading p{font-size:13px}.lab-grid{grid-template-columns:1fr}.lab-card{min-height:300px}.lab-collection{padding:40px 0 55px}.page-footer{flex-wrap:wrap;padding:16px 0;gap:10px}.page-footer .footer-tagline{display:none}.page-footer .footer-founder{flex-wrap:wrap;gap:4px 7px}.page-footer .footer-manifesto{margin-left:auto;font-size:8px}
   .workspace-page{padding:22px 12px 35px}.workspace-heading h1{font-size:30px}.workspace-heading p{font-size:13px}.workspace-actions{width:100%}.secondary-button{min-height:39px;padding:0 9px;font-size:10px}.lab-studio{min-height:0}.drawer-content{padding:18px 14px}.parameter-list{grid-template-columns:1fr}.graph-header{align-items:flex-start;flex-direction:column;padding:15px}.graph-tools{width:100%;justify-content:flex-start}.graph-tools button{padding:0 7px}.canvas-area{height:440px;min-height:360px}.playback-bar{flex-wrap:wrap;padding:12px}.timeline{order:3;flex-basis:100%;margin:0}.play-speeds{margin-left:auto}.measurement-area{padding:16px 12px}.measurement-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.measurement{padding:10px}.measurement strong{font-size:16px}.graph-footer{flex-wrap:wrap;padding:12px;gap:12px}.notice{width:100%}
   .secondary-page{padding:45px 18px 65px}.secondary-intro h1{font-size:39px}.secondary-intro p{font-size:14px}.learning-row{align-items:flex-start;flex-direction:column}.sandbox-builder{padding:14px}.sandbox-preview{min-height:245px}
 }
@@ -2403,3 +2406,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .app-root[data-theme="dark"] .equation-calc-number-unit>small,.app-root[data-theme="dark"] .sandbox-number-unit>small{color:#a6b8ca;}
 .app-root[data-theme="dark"] .sandbox-number-unit input{background:#0e1a27;border-color:#34495e;color:#e0eaf4;}
 @media(max-width:760px){.equation-calc-number-unit>small,.sandbox-number-unit>small,.sandbox-variable-grid small{font-size:12px;}}
+
+
+/* Keep the founder credit readable in the dark theme. */
+.app-root[data-theme="dark"] .page-footer .footer-founder-label{color:#91a4b6}
+.app-root[data-theme="dark"] .page-footer .footer-founder strong{color:#dce7f1}

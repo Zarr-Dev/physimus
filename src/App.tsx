@@ -650,7 +650,7 @@ function Discover({language,onOpen}:{language:Language;onOpen:(id:LabId)=>void})
       <div className="section-heading"><div><span className="eyebrow">{w.featured}</span><h2>{w.collection}</h2><p>{w.collectionText}</p></div><span className="lab-count">{labs.length} {w.experiments}</span></div>
       <div className="lab-grid">{labs.map((lab,i)=><LabCard key={lab.id} lab={lab} language={language} index={i} onOpen={onOpen}/>)}</div>
     </section>
-    <footer className="page-footer"><Brand/><span className="footer-tagline">{language==="ID"?"Laboratorium Fisika untuk Semua.":"Physics Laboratory for Anyone."}</span><span className="footer-founder" aria-label={language==="ID"?"Pendiri dan pencipta: Khairul Azhar Kurniawan":"Founder and creator: Khairul Azhar Kurniawan"}><span className="footer-founder-label">{language==="ID"?"PENDIRI &amp; KREATOR":"FOUNDER &amp; CREATOR"}</span><strong>Khairul Azhar Kurniawan</strong></span><span className="footer-manifesto">{language==="ID"?"BAYANGKAN · EKSPERIMEN · TEMUKAN":"IMAGINE · EXPERIMENT · DISCOVER"}</span></footer>
+    <footer className="page-footer"><Brand/><span className="footer-tagline">{language==="ID"?"Laboratorium Fisika untuk Semua.":"Physics Laboratory for Anyone."}</span><span className="footer-founder" aria-label={language==="ID"?"Pendiri dan pencipta: Khairul Azhar Kurniawan":"Founder and creator: Khairul Azhar Kurniawan"}><span className="footer-founder-label">{language==="ID"?"PENDIRI & KREATOR":"FOUNDER & CREATOR"}</span><strong>Khairul Azhar Kurniawan</strong></span><span className="footer-manifesto">{language==="ID"?"BAYANGKAN · EKSPERIMEN · TEMUKAN":"IMAGINE · EXPERIMENT · DISCOVER"}</span></footer>
   </main>;
 }
 
@@ -1995,6 +1995,7 @@ export default function App() {
   useEffect(()=>{
     document.documentElement.lang=language==="ID"?"id":"en";
     document.title=language==="ID"?"Physimus — Laboratorium Fisika Interaktif":"Physimus — Imagine. Experiment. Discover.";
+    document.querySelector('meta[property="og:title"]')?.setAttribute("content",language==="ID"?"Physimus — Laboratorium Fisika Interaktif":"Physimus — Physics Laboratory for Anyone");
     const description=language==="ID"?"Physimus adalah laboratorium fisika interaktif berbasis web untuk mempelajari konsep, menjelajahi simulasi, dan membuat eksperimen.":"Physimus is an open, interactive physics laboratory. Learn concepts, explore simulations, and create experiments.";
     document.querySelector('meta[name="description"]')?.setAttribute("content",description);
     document.querySelector('meta[property="og:description"]')?.setAttribute("content",description);

@@ -115,7 +115,7 @@ export function parseSandboxProject(value: unknown): SandboxProject | null {
   if (!isRecord(value.customVariables) || Object.keys(value.customVariables).length > 50) return null;
   const customVariables: Record<string, number> = {};
   for (const [key, numberValue] of Object.entries(value.customVariables)) {
-    if (!/^[A-Za-z_][A-Za-z0-9_]{0,31}$/.test(key) || !isFiniteIn(numberValue, -1e9, 1e9)) return null;
+    if (!/^[A-Za-z_][A-Za-z0-9_]{0,31}$/.test(key) || ["__proto__","constructor","prototype"].includes(key) || !isFiniteIn(numberValue, -1e9, 1e9)) return null;
     customVariables[key] = numberValue;
   }
 

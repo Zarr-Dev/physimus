@@ -34,7 +34,7 @@ describe("Sandbox project persistence", () => {
     expect(parseSandboxProject({ ...project, format: "other-format" })).toBeNull();
     expect(parseSandboxProject({ ...project, rows: [project.rows[0], { ...project.rows[1], id: 1 }] })).toBeNull();
     expect(parseSandboxProject({ ...project, customVariables: { bad: Number.NaN } })).toBeNull();
-    expect(parseSandboxProject({ ...project, customVariables: { "__proto__": 1 } })).toBeNull();
+    expect(parseSandboxProject({ ...project, customVariables: JSON.parse('{"__proto__":1}') })).toBeNull();
   });
 
   it("rejects unsafe or inconsistent numerical ranges", () => {

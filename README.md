@@ -239,7 +239,7 @@ Milestones should be accepted based on working demonstrations, automated tests, 
 
 **Status: Interactive mechanics frontend prototype.**
 
-The current frontend includes a bilingual Discover / Laboratory / Learn / Sandbox experience and seven selectable mechanics laboratories. The laboratory workspace connects adjustable model parameters, a Canvas 2D visualization, a simulation timeline, live measurements, and experiment-file / CSV export.
+The current frontend includes a bilingual Discover / Laboratory / Learn / Sandbox experience and eight selectable mechanics laboratories. The laboratory workspace connects adjustable model parameters, a Canvas 2D visualization, a simulation timeline, live measurements, and experiment-file / CSV export.
 
 Available laboratories:
 - Projectile motion with launch speed, launch angle, initial height, mass, and gravity controls.
@@ -250,7 +250,7 @@ Available laboratories:
 - Newton's second law on an inclined plane with adjustable mass, angle, and friction.
 - Simple harmonic motion for a mass-spring system.
 
-The current models are intentionally scoped teaching models. They are not yet a general-purpose numerical physics engine, and their assumptions and limitations must remain visible. The next engineering milestone is to add automated scientific tests, improve graph scaling and model validation, and extract reusable physics-model and simulation-runtime modules.
+The current models are intentionally scoped teaching models. They are not yet a general-purpose numerical physics engine, and their assumptions and limitations must remain visible. The repository now includes Vitest regression tests for all eight mechanics models and the Sandbox expression parser, evaluator, and SI dimensional checks. GitHub Actions runs these scientific tests before the TypeScript/Vite production build. The next engineering milestone is to improve graph scaling, broaden numerical edge-case coverage, and extract reusable physics-model and simulation-runtime modules.
 
 ## Contributing
 

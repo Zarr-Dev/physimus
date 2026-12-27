@@ -2015,6 +2015,7 @@ export default function App() {
       const route=typeof window!=="undefined"?parsePhysimusHash(window.location.hash):{page:"discover" as Page,labId:"projectile" as LabId};
       setPage(route.page);
       setSelectedLab(route.labId);
+      if(route.page==="sandbox")setSandboxVisited(true);
       const canonical=formatPhysimusHash(route);
       if(window.location.hash!==canonical)window.history.replaceState({physimus:true},"",canonical);
     };

@@ -1141,6 +1141,7 @@ function Laboratory({labId,language,onBack,onChoose,theme,motionLevel,renderMode
   const [playing,setPlaying]=useState(false);
   const [speedFactor,setSpeedFactor]=useState(1);const [focusMode,setFocusMode]=useState(false);const [expandedMetric,setExpandedMetric]=useState<string|null>(null);const [graphPan,setGraphPan]=useState({x:0,y:0});const [graphZoom,setGraphZoom]=useState(1);
   useEffect(()=>{if(!active||!focusMode)return;const onKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape")setFocusMode(false);};window.addEventListener("keydown",onKeyDown);return()=>window.removeEventListener("keydown",onKeyDown);},[active,focusMode]);
+  useEffect(()=>{if(!active&&playing){setTime(timeRef.current);setPlaying(false);}},[active,playing]);
   const [showGrid,setShowGrid]=useState(true);
   const [showVectors,setShowVectors]=useState(true);
   const [showTrail,setShowTrail]=useState(true);

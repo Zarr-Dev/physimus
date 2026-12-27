@@ -3,7 +3,7 @@ import type { ChangeEvent } from "react";
 import { createDefaultSandboxProject, parseSandboxProject } from "./sandboxProject";
 import type { SandboxDisplayObject, SandboxMechanicalObject, SandboxObjectKind, SandboxProject, SandboxRow, SandboxView } from "./sandboxProject";
 import katex from "katex";
-import { AlertTriangle, Download, Eye, EyeOff, Minus, Pause, Play, Plus, RotateCcw, Sparkles, Trash2 } from "lucide-react";
+import { AlertTriangle, Download, Eye, EyeOff, Minus, Pause, Play, Plus, RotateCcw, Save, Sparkles, Trash2, Upload } from "lucide-react";
 
 type Language = "ID" | "EN";
 type Row = SandboxRow;

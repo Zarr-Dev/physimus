@@ -2515,6 +2515,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @media(prefers-reduced-motion:reduce){
   .page-panel,.page-panel.is-active{transform:none!important;transition:none!important;}
 }
+.app-root[data-motion="low"] .page-panel,.app-root[data-motion="low"] .page-panel.is-active{transform:none!important;transition:none!important;}
 @media(max-width:760px){
   .page-stage{min-height:calc(100vh - 68px);}
   .page-panel{transform:translate3d(8px,0,0);}

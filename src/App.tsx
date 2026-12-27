@@ -571,6 +571,31 @@ function Header({page,setPage,language,onLanguage,theme,onTheme,fontScale,onFont
   </header>;
 }
 
+function BottomNavigation({page,setPage,language,theme}:{page:Page;setPage:(p:Page)=>void;language:Language;theme:Theme}) {
+  const w=words[language];
+  const items: {id:Page;label:string;icon:typeof HomeIcon}[]=[
+    {id:"discover",label:w.discover,icon:HomeIcon},
+    {id:"laboratory",label:w.laboratory,icon:FlaskConical},
+    {id:"learn",label:w.learn,icon:BookOpen},
+    {id:"sandbox",label:w.sandbox,icon:Layers3}
+  ];
+  return <nav className="bottom-nav" data-theme={theme} aria-label={language==="ID"?"Navigasi utama":"Main navigation"}>
+    {items.map(item=><button type="button" key={item.id} className={page===item.id?"nav-link active":"nav-link"} aria-current={page===item.id?"page":undefined} onClick={()=>setPage(item.id)}><item.icon size={19}/><span>{item.label}</span></button>)}
+  </nav>;
+}
+
+function AppFooter({language}:{language:Language}) {
+  return <footer className="page-footer page-footer-global">
+    <Brand/>
+    <span className="footer-tagline">{language==="ID"?"Laboratorium Fisika untuk Semua.":"Physics Laboratory for Anyone."}</span>
+    <span className="footer-founder" aria-label={language==="ID"?"Pendiri dan pencipta: Khairul Azhar Kurniawan":"Founder and creator: Khairul Azhar Kurniawan"}>
+      <span className="footer-founder-label">{language==="ID"?"PENDIRI & KREATOR":"FOUNDER & CREATOR"}</span>
+      <strong>Khairul Azhar Kurniawan</strong>
+    </span>
+    <span className="footer-manifesto">{language==="ID"?"BAYANGKAN · EKSPERIMEN · TEMUKAN":"IMAGINE · EXPERIMENT · DISCOVER"}</span>
+  </footer>;
+}
+
 function Hero({language,onOpen}:{language:Language;onOpen:()=>void}) {
   const w=words[language];
   const highlights=language==="ID"
@@ -652,7 +677,6 @@ function Discover({language,onOpen}:{language:Language;onOpen:(id:LabId)=>void})
       <div className="section-heading"><div><span className="eyebrow">{w.featured}</span><h2>{w.collection}</h2><p>{w.collectionText}</p></div><span className="lab-count">{labs.length} {w.experiments}</span></div>
       <div className="lab-grid">{labs.map((lab,i)=><LabCard key={lab.id} lab={lab} language={language} index={i} onOpen={onOpen}/>)}</div>
     </section>
-    <footer className="page-footer"><Brand/><span className="footer-tagline">{language==="ID"?"Laboratorium Fisika untuk Semua.":"Physics Laboratory for Anyone."}</span><span className="footer-founder" aria-label={language==="ID"?"Pendiri dan pencipta: Khairul Azhar Kurniawan":"Founder and creator: Khairul Azhar Kurniawan"}><span className="footer-founder-label">{language==="ID"?"PENDIRI & KREATOR":"FOUNDER & CREATOR"}</span><strong>Khairul Azhar Kurniawan</strong></span><span className="footer-manifesto">{language==="ID"?"BAYANGKAN · EKSPERIMEN · TEMUKAN":"IMAGINE · EXPERIMENT · DISCOVER"}</span></footer>
   </main>;
 }
 
@@ -2035,7 +2059,8 @@ export default function App() {
     document.querySelector('meta[name="description"]')?.setAttribute("content",description);
     document.querySelector('meta[property="og:description"]')?.setAttribute("content",description);
   },[language]);
-  return <div className="app-root" data-theme={theme} data-motion={motionLevel} data-density={density} style={{"--font-scale":fontScale} as CSSProperties}>
+  return <>
+  <div className="app-root" data-theme={theme} data-motion={motionLevel} data-density={density} style={{"--font-scale":fontScale} as CSSProperties}>
     <Header page={page} setPage={navigatePage} language={language} onLanguage={setLanguage} theme={theme} onTheme={setTheme} fontScale={fontScale} onFontScale={setFontScale} motionLevel={motionLevel} onMotionLevel={setMotionLevel} renderMode={renderMode} onRenderMode={setRenderMode} density={density} onDensity={setDensity} onReset={resetPreferences}/>
     <div className="page-stage" data-active-page={page}>
       <section className={page==="discover"?"page-panel is-active":"page-panel"} aria-hidden={page!=="discover"} inert={page!=="discover"}>
@@ -2051,5 +2076,8 @@ export default function App() {
         {sandboxVisited?<SandboxErrorBoundary language={language} onBack={()=>navigatePage("discover")}><Suspense fallback={<main className="sandbox-workspace sandbox-loading"><span className="eyebrow">PHYSIMUS / SANDBOX</span><p>{language==="ID"?"Menyiapkan ruang eksperimen…":"Preparing the experiment workspace…"}</p></main>}><PhysicsSandbox language={language} theme={theme} motionLevel={motionLevel} renderMode={renderMode} active={page==="sandbox"}/></Suspense></SandboxErrorBoundary>:<main className="sandbox-workspace sandbox-loading"><span className="eyebrow">PHYSIMUS / SANDBOX</span><p>{language==="ID"?"Sandbox siap dibuka dari navigasi utama.":"Open Sandbox from the main navigation to begin."}</p></main>}
       </section>
     </div>
-  </div>;
+    <AppFooter language={language}/>
+  </div>
+  <BottomNavigation page={page} setPage={navigatePage} language={language} theme={theme}/>
+  </>;
 }

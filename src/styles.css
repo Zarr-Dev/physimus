@@ -3823,3 +3823,198 @@ textarea {
     transition: none !important;
   }
 }
+
+
+/* App shell: keep the shared footer in document flow on every top-level tab. */
+.app-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+.page-stage {
+  flex: 1 0 auto;
+}
+.page-footer-global {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 18px clamp(16px, 6vw, 96px);
+  flex: 0 0 auto;
+}
+.page-footer-global .footer-founder {
+  flex-wrap: wrap;
+}
+.page-footer-global .footer-founder strong {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* A sibling of the zoomed app shell: this dock is anchored to the viewport. */
+.bottom-nav {
+  display: none;
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+  .app-root {
+    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* The desktop/tablet header navigation is replaced by one global dock. */
+  .topbar .main-nav {
+    display: none !important;
+  }
+
+  .bottom-nav {
+    position: fixed !important;
+    z-index: 1000;
+    inset-inline-start: 50%;
+    inset-inline-end: auto;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 4px;
+    width: min(680px, calc(100vw - 24px));
+    min-height: 76px;
+    padding: 7px;
+    border: 1px solid #dce5ee;
+    border-radius: 18px;
+    background: rgb(255 255 255 / 96%);
+    -webkit-backdrop-filter: blur(18px) saturate(1.35);
+    backdrop-filter: blur(18px) saturate(1.35);
+    box-shadow: 0 12px 34px rgb(25 48 72 / 18%), 0 2px 7px rgb(25 48 72 / 7%);
+    transform: translate3d(-50%, 0, 0);
+    isolation: isolate;
+  }
+
+  .bottom-nav .nav-link {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    min-width: 0;
+    min-height: 60px;
+    height: auto;
+    padding: 6px 2px 8px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: #71849a;
+    font-size: 10px;
+    font-weight: 650;
+    line-height: 1.15;
+    text-align: center;
+    white-space: nowrap;
+    transition: background .16s ease, color .16s ease;
+  }
+
+  .bottom-nav .nav-link svg {
+    display: block;
+    width: 19px;
+    height: 19px;
+    flex: 0 0 auto;
+    stroke-width: 2;
+  }
+
+  .bottom-nav .nav-link span {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .bottom-nav .nav-link:hover {
+    background: #f3f7fb;
+    color: #3d6f9e;
+  }
+
+  .bottom-nav .nav-link.active,
+  .bottom-nav .nav-link[aria-current="page"] {
+    background: #edf5fe;
+    color: #2f74bd;
+  }
+
+  .bottom-nav .nav-link[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 50%;
+    bottom: 4px;
+    width: 16px;
+    height: 3px;
+    border-radius: 3px;
+    background: currentColor;
+    opacity: .85;
+    transform: translateX(-50%);
+  }
+
+  .page-footer-global {
+    padding: 16px clamp(14px, 4vw, 24px);
+  }
+
+  .page-footer-global .footer-founder {
+    flex: 1 1 100%;
+    gap: 4px 8px;
+  }
+
+  .page-footer-global .footer-tagline {
+    display: none;
+  }
+
+  .page-footer-global .footer-manifesto {
+    margin-inline-start: auto;
+    font-size: 8px;
+  }
+}
+
+@media (max-width: 390px) and (orientation: portrait) {
+  .bottom-nav {
+    width: calc(100vw - 20px);
+    min-height: 70px;
+    padding: 6px;
+    bottom: calc(7px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .bottom-nav .nav-link {
+    min-height: 56px;
+    gap: 3px;
+    padding-inline: 1px;
+    font-size: 9px;
+    letter-spacing: -.15px;
+  }
+
+  .bottom-nav .nav-link svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.bottom-nav[data-theme="dark"] {
+  border-color: #344252;
+  background: rgb(16 21 29 / 96%);
+  box-shadow: 0 12px 34px rgb(0 0 0 / 42%), 0 2px 7px rgb(0 0 0 / 25%);
+}
+
+.bottom-nav[data-theme="dark"] .nav-link {
+  color: #aabaca;
+}
+
+.bottom-nav[data-theme="dark"] .nav-link:hover {
+  background: #182839;
+  color: #c3d9ee;
+}
+
+.bottom-nav[data-theme="dark"] .nav-link.active,
+.bottom-nav[data-theme="dark"] .nav-link[aria-current="page"] {
+  background: #20384f;
+  color: #a8d2fa;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav .nav-link {
+    transition: none !important;
+  }
+}

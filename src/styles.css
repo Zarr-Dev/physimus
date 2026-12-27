@@ -2522,3 +2522,965 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   .sandbox-heading-actions{justify-content:flex-start;}
   .sandbox-project-status{font-size:10px;}
 }
+
+
+/* Responsive layout pass — viewport-driven, independent of pointer hardware. */
+.app-root,
+.page-shell,
+.workspace-page,
+.secondary-page,
+.sandbox-workspace,
+.lesson-layout,
+.lab-studio,
+.sandbox-studio {
+  min-width: 0;
+}
+html,
+body,
+#root {
+  width: 100%;
+  max-width: 100%;
+}
+body {
+  overflow-x: clip;
+}
+img,
+svg,
+canvas,
+video {
+  max-width: 100%;
+}
+button,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+.formula-box,
+.equation-math,
+.lesson-formula-block,
+.learning-formula,
+.math-display {
+  min-width: 0;
+  max-width: 100%;
+}
+.formula-box,
+.equation-math,
+.lesson-formula-block,
+.learning-formula {
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+.settings-popover {
+  max-width: calc(100vw - 24px);
+}
+.topbar-tools {
+  min-width: 0;
+}
+.theme-quick-toggle {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  color: #637a91;
+}
+.theme-quick-toggle:hover {
+  border-color: #b7d2ee;
+  background: #f2f8fe;
+  color: var(--blue);
+}
+@media (max-width: 1024px) {
+  .topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand tools"
+      "nav nav";
+    align-items: center;
+    gap: 10px 14px;
+    height: auto;
+    min-height: 0;
+    padding: 12px clamp(14px, 3vw, 26px);
+  }
+  .brand-button {
+    grid-area: brand;
+    justify-self: start;
+    min-width: 0;
+  }
+  .main-nav {
+    grid-area: nav;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    height: auto;
+    gap: 6px;
+  }
+  .nav-link {
+    min-width: 0;
+    min-height: 43px;
+    height: auto;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 7px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .nav-link svg {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 auto;
+  }
+  .topbar-tools {
+    grid-area: tools;
+    justify-self: end;
+    gap: 6px;
+  }
+  .language-switch {
+    min-height: 40px;
+  }
+  .hero {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 48px 0 42px;
+  }
+  .hero-content {
+    max-width: 760px;
+  }
+  .hero h1 {
+    font-size: clamp(48px, 8vw, 72px);
+    letter-spacing: -.055em;
+  }
+  .hero-content > p {
+    max-width: 650px;
+    font-size: 16px;
+  }
+  .hero-foot {
+    margin-top: 35px;
+  }
+  .hero-art {
+    width: 100%;
+    max-width: 760px;
+    justify-self: center;
+  }
+  .lab-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .page-footer {
+    flex-wrap: wrap;
+    padding: 15px 0;
+    gap: 10px 18px;
+  }
+  .workspace-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .workspace-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .workspace-actions > .secondary-button {
+    flex: 0 1 auto;
+  }
+  .lab-studio {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    overflow: hidden;
+  }
+  .lab-topic-sidebar {
+    grid-column: 1;
+    grid-row: 1;
+    max-height: none;
+    overflow: hidden;
+    padding: 12px 14px 8px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .lab-topic-heading {
+    padding: 2px 3px 9px;
+  }
+  .lab-topic-sidebar nav {
+    display: flex;
+    flex-direction: row;
+    gap: 7px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 2px 1px 7px;
+    scroll-snap-type: x proximity;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+  }
+  .lab-topic-sidebar nav button {
+    flex: 0 0 205px;
+    min-height: 62px;
+    scroll-snap-align: start;
+  }
+  .graph-panel {
+    grid-column: 1;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .graph-header {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 14px;
+  }
+  .graph-tools {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .object-picker {
+    flex: 1 1 150px;
+    max-width: none;
+  }
+  .object-picker select {
+    width: 100%;
+    max-width: 100%;
+  }
+  .canvas-area {
+    width: 100%;
+    height: clamp(360px, 58vw, 520px);
+    min-height: 360px;
+  }
+  .measurement-area {
+    max-height: none;
+    overflow: visible;
+    padding: 14px;
+    border-left: 0;
+    border-top: 1px solid #edf1f5;
+  }
+  .measurement-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .control-drawer {
+    grid-column: 1;
+    grid-row: 3;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  .drawer-rail {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+    min-height: 0;
+    padding: 9px 12px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .drawer-rail button {
+    width: auto;
+    min-width: 0;
+    min-height: 46px;
+    flex-direction: row;
+    gap: 7px;
+    padding: 8px;
+    font-size: 11px;
+  }
+  .drawer-content {
+    max-height: none;
+    overflow: visible;
+    padding: 18px clamp(15px, 3vw, 28px);
+  }
+  .drawer-content .parameter-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 19px 24px;
+  }
+  .lab-studio.focus-mode {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lab-studio.focus-mode > .lab-topic-sidebar {
+    display: none !important;
+  }
+  .lab-studio.focus-mode > .control-drawer {
+    grid-column: 1;
+    grid-row: 1;
+    max-height: none;
+    overflow: visible;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .lab-studio.focus-mode > .graph-panel {
+    grid-column: 1;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .lab-studio.focus-mode .canvas-area {
+    height: clamp(360px, 58vw, 520px);
+    min-height: 360px;
+  }
+  .secondary-page {
+    padding: 48px clamp(16px, 4vw, 38px) 65px;
+  }
+  .secondary-intro {
+    margin-bottom: 30px;
+  }
+  .learning-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sandbox-workspace {
+    padding: 22px clamp(12px, 3vw, 24px) 34px;
+  }
+  .sandbox-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sandbox-heading-actions {
+    width: 100%;
+  }
+  .sandbox-studio {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .sandbox-editor {
+    max-height: none;
+    overflow: visible;
+    padding: 18px;
+    border-right: 0;
+    border-bottom: 1px solid #e7edf3;
+  }
+  .sandbox-variable-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sandbox-canvas-wrap {
+    height: clamp(380px, 60vw, 560px);
+    min-height: 380px;
+  }
+  .sandbox-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .sandbox-switches {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .sandbox-toggle {
+    min-width: 0;
+    min-height: 38px;
+    white-space: normal;
+  }
+  .sandbox-zoom {
+    align-self: flex-end;
+  }
+  .sandbox-playback label {
+    flex: 1 1 100px;
+    min-width: 0;
+  }
+  .sandbox-playback label input,
+  .sandbox-playback label select {
+    width: 100%;
+  }
+  .sandbox-analysis-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sandbox-constants {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .lesson-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .lesson-topic-nav,
+  .lesson-experiment {
+    position: static;
+    grid-column: 1;
+    max-height: none;
+  }
+  .lesson-topic-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lesson-nav-heading {
+    grid-column: 1 / -1;
+  }
+  .lesson-experiment {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .lesson-experiment-head {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 600px) {
+  .topbar {
+    padding: 10px 12px;
+    gap: 9px 10px;
+  }
+  .brand {
+    gap: 8px;
+    font-size: 21px;
+  }
+  .brand-mark {
+    width: 33px;
+    height: 33px;
+    border-radius: 10px;
+  }
+  .topbar-tools {
+    gap: 5px;
+  }
+  .language-switch {
+    gap: 2px;
+    padding: 3px;
+  }
+  .language-switch svg {
+    width: 13px;
+    height: 13px;
+    margin: 0 3px;
+  }
+  .language-switch button {
+    min-width: 31px;
+    min-height: 32px;
+    padding: 5px;
+    font-size: 10px;
+  }
+  .theme-quick-toggle,
+  .settings-trigger {
+    width: 37px;
+    height: 37px;
+  }
+  .main-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .nav-link {
+    min-height: 40px;
+    justify-content: flex-start;
+    padding: 7px 10px;
+    font-size: 11px;
+  }
+  .page-shell {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+  .hero {
+    gap: 14px;
+    padding: 36px 0 34px;
+  }
+  .hero h1 {
+    margin: 22px 0 15px;
+    font-size: clamp(42px, 13vw, 56px);
+    line-height: 1.04;
+    letter-spacing: -.06em;
+    overflow-wrap: anywhere;
+  }
+  .hero-content > p {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .primary-button {
+    min-height: 48px;
+    gap: 13px;
+    margin-top: 22px;
+    padding: 0 15px;
+    font-size: 13px;
+  }
+  .hero-foot {
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 26px;
+    font-size: 9px;
+  }
+  .hero-art {
+    padding: 8px 0 25px;
+  }
+  .hero-art svg {
+    min-height: 0;
+    max-height: 330px;
+  }
+  .art-caption {
+    gap: 12px;
+    font-size: 8px;
+    letter-spacing: .7px;
+  }
+  .lab-collection {
+    padding: 34px 0 48px;
+  }
+  .section-heading {
+    margin-bottom: 22px;
+  }
+  .section-heading h2 {
+    font-size: 30px;
+    letter-spacing: -1px;
+  }
+  .section-heading p {
+    font-size: 13px;
+  }
+  .lab-count {
+    padding: 8px 10px;
+  }
+  .lab-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .lab-card {
+    min-height: 0;
+    padding: 18px;
+  }
+  .lab-card-icon {
+    margin: 17px 0 13px;
+  }
+  .page-footer {
+    align-items: flex-start;
+    gap: 10px 14px;
+    padding: 16px 0;
+  }
+  .page-footer .brand {
+    margin-right: 0;
+  }
+  .page-footer .footer-founder {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .page-footer .footer-manifesto {
+    margin-left: auto;
+    font-size: 8px;
+  }
+  .workspace-page {
+    padding: 18px 10px 28px;
+  }
+  .workspace-heading h1 {
+    font-size: 27px;
+    letter-spacing: -.8px;
+  }
+  .workspace-heading p {
+    font-size: 12px;
+  }
+  .workspace-title-line {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .workspace-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .workspace-actions > .secondary-button {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    white-space: normal;
+    font-size: 10px;
+  }
+  .lab-studio,
+  .lab-studio.focus-mode {
+    border-radius: 10px;
+  }
+  .lab-topic-sidebar {
+    padding: 10px 9px 7px;
+  }
+  .lab-topic-sidebar nav button {
+    flex-basis: 172px;
+    min-height: 57px;
+    padding: 8px;
+  }
+  .lab-topic-label strong {
+    font-size: 10px;
+  }
+  .drawer-rail {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    padding: 7px 6px;
+  }
+  .drawer-rail button {
+    flex-direction: column;
+    gap: 4px;
+    min-height: 52px;
+    padding: 5px 2px;
+    font-size: 9px;
+  }
+  .drawer-rail button svg {
+    width: 17px;
+    height: 17px;
+  }
+  .drawer-content {
+    padding: 15px 12px;
+  }
+  .drawer-content .parameter-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 17px;
+  }
+  .slider-heading {
+    gap: 6px;
+    font-size: 12px;
+  }
+  .slider-heading strong {
+    font-size: 14px;
+  }
+  .graph-header {
+    padding: 12px;
+  }
+  .graph-tools {
+    gap: 3px;
+  }
+  .graph-tools button {
+    min-height: 39px;
+    padding: 0 7px;
+    font-size: 10px;
+  }
+  .focus-toggle,
+  .focus-reset-view {
+    min-height: 39px;
+  }
+  .canvas-area,
+  .lab-studio.focus-mode .canvas-area {
+    height: 390px;
+    min-height: 340px;
+  }
+  .measurement-area {
+    padding: 11px;
+  }
+  .measurement-grid,
+  .lab-studio .measurement-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .measurement {
+    min-width: 0;
+    padding: 9px;
+  }
+  .measurement strong {
+    font-size: 14px;
+  }
+  .measurement > span {
+    font-size: 10px;
+  }
+  .playback-bar {
+    gap: 8px;
+    padding: 10px;
+  }
+  .play-control,
+  .reset-control {
+    width: 39px;
+    height: 39px;
+  }
+  .timeline {
+    order: 3;
+    flex: 1 1 100%;
+    min-width: 0;
+    margin: 0;
+  }
+  .play-speeds {
+    margin-left: auto;
+  }
+  .play-speeds button {
+    min-height: 34px;
+    padding: 6px 8px;
+  }
+  .graph-footer {
+    gap: 8px;
+    padding: 10px;
+  }
+  .graph-footer button {
+    min-height: 35px;
+    font-size: 10px;
+  }
+  .secondary-page {
+    padding: 36px 15px 48px;
+  }
+  .secondary-intro {
+    margin-bottom: 24px;
+  }
+  .secondary-intro h1 {
+    margin-top: 12px;
+    font-size: clamp(31px, 9vw, 39px);
+    letter-spacing: -1.2px;
+  }
+  .secondary-intro p {
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .learning-row {
+    padding: 19px 0;
+  }
+  .learning-row h2 {
+    font-size: 20px;
+  }
+  .learning-row p {
+    font-size: 12px;
+  }
+  .sandbox-workspace {
+    padding: 16px 8px 26px;
+  }
+  .sandbox-heading {
+    padding: 0 5px;
+  }
+  .sandbox-heading h1 {
+    font-size: 29px;
+  }
+  .sandbox-heading p {
+    font-size: 12px;
+  }
+  .sandbox-heading-actions > .secondary-button {
+    flex: 1 1 120px;
+    min-width: 0;
+    white-space: normal;
+  }
+  .sandbox-top-tabs {
+    gap: 4px;
+    margin: 12px 0 8px;
+    padding: 4px;
+    scrollbar-width: thin;
+    overscroll-behavior-inline: contain;
+  }
+  .sandbox-top-tabs button {
+    min-width: 105px;
+    min-height: 42px;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+  .sandbox-studio {
+    border-radius: 10px;
+  }
+  .sandbox-editor {
+    padding: 14px 11px;
+  }
+  .sandbox-editor-heading {
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+  .sandbox-equation-row {
+    grid-template-columns: 20px 25px minmax(0, 1fr) 25px;
+    gap: 4px;
+    padding: 6px 4px;
+  }
+  .sandbox-equation-row input {
+    min-width: 0;
+    height: 38px;
+    font-size: 14px;
+  }
+  .sandbox-variable-grid,
+  .sandbox-property-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sandbox-toolbar {
+    gap: 8px;
+    padding: 10px;
+  }
+  .sandbox-switches {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .sandbox-toggle {
+    min-height: 42px;
+    padding: 6px;
+    font-size: 10px;
+    line-height: 1.35;
+  }
+  .sandbox-zoom button {
+    width: 38px;
+    height: 38px;
+  }
+  .sandbox-canvas-wrap {
+    height: 430px;
+    min-height: 360px;
+  }
+  .sandbox-canvas-badge,
+  .sandbox-cursor {
+    left: 8px;
+    font-size: 9px;
+  }
+  .sandbox-pan-hint {
+    right: 8px;
+    bottom: 8px;
+    left: 8px;
+    max-width: calc(100% - 16px);
+    font-size: 9px;
+    line-height: 1.4;
+    white-space: normal;
+  }
+  .sandbox-context-hint {
+    display: none;
+  }
+  .sandbox-playback {
+    gap: 8px;
+    padding: 10px;
+  }
+  .sandbox-playback label {
+    flex: 1 1 calc(33.333% - 8px);
+    min-width: 0;
+    font-size: 9px;
+  }
+  .sandbox-playback label input,
+  .sandbox-playback label select {
+    width: 100%;
+    min-width: 0;
+    height: 36px;
+    font-size: 12px;
+  }
+  .sandbox-timeline {
+    flex: 1 1 100%;
+    min-width: 0;
+    order: 5;
+  }
+  .sandbox-analysis {
+    padding: 12px 10px;
+  }
+  .sandbox-analysis > strong {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .sandbox-analysis-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .sandbox-measurement {
+    min-width: 0;
+    padding: 10px;
+  }
+  .sandbox-measurement > b {
+    font-size: 13px;
+  }
+  .sandbox-constants {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    padding: 9px;
+  }
+  .lesson-layout {
+    gap: 11px;
+    margin-top: 18px;
+  }
+  .lesson-topic-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    border-radius: 10px;
+  }
+  .lesson-topic-nav button {
+    min-width: 0;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 6px;
+    padding: 9px 8px;
+  }
+  .lesson-topic-nav button strong {
+    font-size: 10px;
+    overflow-wrap: anywhere;
+  }
+  .lesson-chapter-tabs {
+    gap: 5px;
+    margin: 0 -2px 5px;
+    padding: 0 2px 9px;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+  }
+  .lesson-chapter-tabs button {
+    flex: 0 0 auto;
+    min-width: 140px;
+    padding: 9px;
+    font-size: 10px;
+  }
+  .lesson-chapter-card {
+    padding: 14px;
+  }
+  .lesson-chapter-title h3 {
+    font-size: 18px;
+  }
+  .lesson-formula-block .math-display {
+    font-size: 14px;
+  }
+  .lesson-experiment {
+    display: block;
+    padding: 12px;
+  }
+  .practice-panel {
+    padding: 14px;
+  }
+  .practice-top h2 {
+    font-size: 19px;
+  }
+  .practice-content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+@media (max-width: 380px) {
+  .topbar {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "brand"
+      "tools"
+      "nav";
+  }
+  .topbar-tools {
+    justify-self: start;
+  }
+  .main-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hero h1 {
+    font-size: 40px;
+  }
+  .workspace-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .drawer-rail button {
+    font-size: 8px;
+  }
+  .sandbox-analysis-grid,
+  .measurement-grid,
+  .lab-studio .measurement-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sandbox-switches,
+  .sandbox-constants {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sandbox-playback label {
+    flex-basis: calc(50% - 8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-root .nav-link,
+  .app-root .lab-card,
+  .app-root .primary-button,
+  .app-root .sandbox-measurement,
+  .app-root .measurement {
+    transition: none !important;
+  }
+}
+
+
+/* Mobile input ergonomics and theme consistency. */
+@media (max-width: 600px) {
+  input:not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  .sandbox-equation-row input {
+    font-size: 16px;
+  }
+}
+.app-root[data-theme="dark"] .theme-quick-toggle {
+  background: #151e29;
+  border-color: #344252;
+  color: #c1ceda;
+}
+.app-root[data-theme="dark"] .theme-quick-toggle:hover {
+  background: #1b2a39;
+  border-color: #4a6680;
+  color: #b8dcfa;
+}

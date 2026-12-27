@@ -807,6 +807,7 @@ export default function PhysicsSandbox({language,theme,motionLevel,renderMode,ac
  };
  const loadProject=(event:ChangeEvent<HTMLInputElement>)=>{
   const input=event.currentTarget,file=input.files?.[0];if(!file)return;
+  if(file.size>2*1024*1024){setProjectStatus(language==="ID"?"Berkas terlalu besar (maksimal 2 MB)":"File too large (2 MB maximum)");input.value="";return;}
   const reader=new FileReader();
   reader.onerror=()=>{setProjectStatus(language==="ID"?"Berkas tidak dapat dibaca":"The file could not be read");input.value="";};
   reader.onload=()=>{

@@ -23,7 +23,7 @@ export type Lab = {
   formula: string; question: string; params: Param[]; duration: number; color: string;
 };
 
-const labs: Lab[] = [
+export const labs: Lab[] = [
   {
     id: "projectile", category: "KINEMATIKA", title: "Gerak Parabola", subtitle: "Projectile Motion",
     description: "Pelajari gerak dua dimensi dengan memisahkan komponen horizontal dan vertikal. Ubah kecepatan, sudut, ketinggian awal, dan gravitasi.",

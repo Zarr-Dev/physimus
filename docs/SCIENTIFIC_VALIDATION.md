@@ -2,6 +2,8 @@
 
 ## Purpose
 
+This document defines the scientific checks used by Physimus. A rendered equation or a plausible animation is not, by itself, evidence that a model is physically correct.
+
 ## Runtime and persistence architecture
 
 Physimus currently runs as a **client-side, local-first web application**. The repository does not define a remote physics API, cloud database, or server-side simulation service. The laboratory models and Sandbox parser/evaluator execute in the browser; production hosting serves the static application assets.
@@ -13,8 +15,6 @@ Physimus currently runs as a **client-side, local-first web application**. The r
 
 A missing remote API is therefore an intentional architectural boundary, not an unimplemented network endpoint. A future cloud backend would require a separately designed API, authentication, authorization, data ownership, and synchronization model; none is implied by the current production deployment.
 
-
-This document defines the scientific checks used by Physimus. A rendered equation or a plausible animation is not, by itself, evidence that a model is physically correct.
 
 ## Automated checks in the Sandbox
 

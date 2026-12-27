@@ -96,7 +96,7 @@ export function parseSandboxProject(value: unknown): SandboxProject | null {
     if (!isRecord(raw) || !isPositiveId(raw.id) || rowIds.has(raw.id) ||
         typeof raw.text !== "string" || raw.text.length > 1000 || !isBoolean(raw.enabled)) return null;
     rowIds.add(raw.id);
-    rows.push({ id: raw.id, text: raw.text, enabled: objectFlags.enabled });
+    rows.push({ id: raw.id, text: raw.text, enabled: raw.enabled });
   }
   if (!isPositiveId(value.nextId) || value.nextId <= Math.max(...rowIds)) return null;
 

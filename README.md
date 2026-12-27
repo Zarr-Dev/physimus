@@ -78,7 +78,7 @@ Planned capabilities include:
 - Inspect equations, measurements, and graphs.
 - Save and exchange experiment configurations.
 
-The sandbox is intended to grow carefully: a reliable 2D mechanics foundation first, with 3D experiences considered later.
+The sandbox is intended to grow carefully: a reliable 2D mechanics foundation first, with 3D experiences considered later. The current browser workspace starts with a runnable projectile-motion example, autosaves locally, and supports validated JSON project import/export alongside CSV data export.
 
 ### 4. Physimus Research — Analyze
 

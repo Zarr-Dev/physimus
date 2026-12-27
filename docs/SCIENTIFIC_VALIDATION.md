@@ -4,6 +4,18 @@
 
 This document defines the scientific checks used by Physimus. A rendered equation or a plausible animation is not, by itself, evidence that a model is physically correct.
 
+## Runtime and persistence architecture
+
+Physimus currently runs as a **client-side, local-first web application**. The repository does not define a remote physics API, cloud database, or server-side simulation service. The laboratory models and Sandbox parser/evaluator execute in the browser; production hosting serves the static application assets.
+
+- Laboratory experiment files are exported as JSON; measurement data is exported as CSV.
+- Sandbox projects are autosaved to this browser's `localStorage` under a versioned key and can be exported/imported as validated `.physimus.json` files.
+- Imported Sandbox files are schema-checked, size-limited at the UI boundary, and validated for safe numerical ranges before state is updated.
+- Local browser storage is device/browser-specific and is not cloud synchronization. Clearing browser storage removes the autosaved copy, so users should export project files they need to keep.
+
+A missing remote API is therefore an intentional architectural boundary, not an unimplemented network endpoint. A future cloud backend would require a separately designed API, authentication, authorization, data ownership, and synchronization model; none is implied by the current production deployment.
+
+
 ## Automated checks in the Sandbox
 
 The Sandbox performs dimensional consistency checks when it has known SI dimensions for the symbols involved.

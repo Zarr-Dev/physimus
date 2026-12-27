@@ -2486,3 +2486,39 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
  .hero-formula-card{max-width:178px;}
  .hero-formula-card .katex{font-size:.78em;}
 }
+
+
+/* Persistent page panels: quick cross-fades and directional movement between app sections. */
+.page-stage{position:relative;isolation:isolate;min-height:calc(100vh - 78px);}
+.page-panel{
+  position:absolute;inset:0;width:100%;min-width:0;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transform:translate3d(16px,0,0) scale(.996);
+  transition:opacity .22s ease,transform .28s cubic-bezier(.22,.75,.28,1),visibility 0s linear .28s;
+  z-index:0;
+}
+.page-panel.is-active{
+  position:relative;inset:auto;opacity:1;visibility:visible;pointer-events:auto;
+  transform:translate3d(0,0,0) scale(1);z-index:1;
+  transition:opacity .22s ease,transform .28s cubic-bezier(.22,.75,.28,1),visibility 0s;
+}
+.nav-link[aria-current="page"]{position:relative;}
+.nav-link[aria-current="page"]:after{
+  position:absolute;right:14px;bottom:4px;left:14px;height:2px;border-radius:2px;
+  background:currentColor;content:"";opacity:.55;
+}
+.sandbox-project-status{
+  display:flex;align-items:center;gap:8px;min-height:28px;margin:0 0 10px;
+  color:var(--muted,#7b8da0);font-size:11px;line-height:1.45;
+}
+.sandbox-project-status .ready-dot{flex:0 0 auto;}
+@media(prefers-reduced-motion:reduce){
+  .page-panel,.page-panel.is-active{transform:none!important;transition:none!important;}
+}
+.app-root[data-motion="low"] .page-panel,.app-root[data-motion="low"] .page-panel.is-active{transform:none!important;transition:none!important;}
+@media(max-width:760px){
+  .page-stage{min-height:calc(100vh - 68px);}
+  .page-panel{transform:translate3d(8px,0,0);}
+  .sandbox-heading-actions{justify-content:flex-start;}
+  .sandbox-project-status{font-size:10px;}
+}

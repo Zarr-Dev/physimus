@@ -1,15 +1,18 @@
 import { createElement, useEffect, useMemo, useRef, useState } from "react";
+import type { ChangeEvent } from "react";
+import { createDefaultSandboxProject, parseSandboxProject } from "./sandboxProject";
+import type { SandboxDisplayObject, SandboxMechanicalObject, SandboxObjectKind, SandboxProject, SandboxRow, SandboxView } from "./sandboxProject";
 import katex from "katex";
-import { AlertTriangle, Download, Eye, EyeOff, Minus, Pause, Play, Plus, RotateCcw, Sparkles, Trash2 } from "lucide-react";
+import { AlertTriangle, Download, Eye, EyeOff, Minus, Pause, Play, Plus, RotateCcw, Save, Sparkles, Trash2, Upload } from "lucide-react";
 
 type Language = "ID" | "EN";
-type Row = { id:number; text:string; enabled:boolean };
+type Row = SandboxRow;
 type MathfieldLike = HTMLElement & {value:string;getValue:(format?:"ascii-math"|"latex")=>string;insert:(value:string,options?:unknown)=>boolean;position:number;lastOffset:number};
 type EquationInput = HTMLInputElement | MathfieldLike;
 export type Vars = Record<string,number>;
 type EditorTab = "equations" | "objects" | "examples" | "graph";
-type ObjectKind = "box" | "circle" | "spring" | "rope" | "pulley" | "wheel" | "beam" | "ramp" | "pendulum" | "mass";
-type MechanicalObject = {id:number;kind:ObjectKind;x:number;y:number;mass:number;radius:number;stiffness:number;angle:number;length:number;damping:number;friction:number;elasticity:number;enabled:boolean;gravityEnabled:boolean;frictionEnabled:boolean;springEnabled:boolean;rotationEnabled:boolean;pinned:boolean;showLabel:boolean};
+type ObjectKind = SandboxObjectKind;
+type MechanicalObject = SandboxMechanicalObject;
 export type Node = { kind:"num"; n:number } | { kind:"var"; name:string } | { kind:"unary"; op:string; child:Node } | { kind:"binary"; op:string; a:Node; b:Node } | { kind:"call"; name:string; args:Node[] };
 export type Compiled = { id:number; text:string; target:"y(x)"|"x(t)"|"y(t)"|"scalar"; root:Node; error?:string };
 type Motion = { x:number;y:number;vx:number;vy:number;ax:number;ay:number;speed:number;acceleration:number;energy:number;potential:number;mechanical:number;momentum:number;force:number;weight:number };
@@ -589,8 +592,19 @@ function localizedSandboxError(message:string|undefined,language:Language):strin
  for(const [pattern,replacement] of rules)if(pattern.test(message))return message.replace(pattern,replacement);
  return message;
 }
-export default function PhysicsSandbox({language,theme,motionLevel,renderMode}:{language:Language;theme:"light"|"dark";motionLevel:"low"|"medium"|"high";renderMode:"auto"|"performance"|"detail"}){
+export default function PhysicsSandbox({language,theme,motionLevel,renderMode,active}:{language:Language;theme:"light"|"dark";motionLevel:"low"|"medium"|"high";renderMode:"auto"|"performance"|"detail";active:boolean}){
  const w=copy[language];
+ const [projectSeed]=useState<SandboxProject>(()=>{
+  try{
+   if(typeof window!=="undefined"){
+    const saved=window.localStorage.getItem("physimus-sandbox-project-v1");
+    if(saved){const parsed=parseSandboxProject(JSON.parse(saved));if(parsed)return parsed;}
+   }
+  }catch{/* Invalid or unavailable local storage falls back to a safe starter project. */}
+  return createDefaultSandboxProject();
+ });
+ const [projectStatus,setProjectStatus]=useState("");
+ const projectInputRef=useRef<HTMLInputElement>(null);
  const [mathLiveReady,setMathLiveReady]=useState(()=>typeof customElements!=="undefined"&&!!customElements.get("math-field"));
  const [mathLiveFailed,setMathLiveFailed]=useState(false);
  useEffect(()=>{
@@ -605,12 +619,26 @@ export default function PhysicsSandbox({language,theme,motionLevel,renderMode}:{
   if(customElements.get("math-field"))ready();
   return()=>{active=false;script?.removeEventListener("load",ready);script?.removeEventListener("error",failed);};
  },[]);
- const [rows,setRows]=useState<Row[]>([{id:1,text:"",enabled:true}]);const [nextId,setNextId]=useState(2);
- const [time,setTime]=useState(0);const [duration,setDuration]=useState(12);const [mass,setMass]=useState(1);const [customVariables,setCustomVariables]=useState<Record<string,number>>({});const [gravity,setGravity]=useState(9.81);const [amplitude,setAmplitude]=useState(2);const [initialSpeed,setInitialSpeed]=useState(5);const [angularSpeed,setAngularSpeed]=useState(1);const [stiffness,setStiffness]=useState(10);const [phase,setPhase]=useState(Math.PI/4);const [playing,setPlaying]=useState(false);
- const [showGrid,setShowGrid]=useState(true);const [showAxes,setShowAxes]=useState(true);const [showTrail,setShowTrail]=useState(true);const [showVelocity,setShowVelocity]=useState(true);const [showAcceleration,setShowAcceleration]=useState(true);const [showForce,setShowForce]=useState(false);const [showWeight,setShowWeight]=useState(true);const [showMomentum,setShowMomentum]=useState(true);const [showEnergy,setShowEnergy]=useState(true);const [showLabels,setShowLabels]=useState(true);
- const [object,setObject]=useState("particle");const [expandedMeasurements,setExpandedMeasurements]=useState<string[]>([]);const [expandedScalarResults,setExpandedScalarResults]=useState<number[]>([]);const [scale,setScale]=useState(1);const [cursor,setCursor]=useState<{x:number;y:number}|null>(null);const [view,setView]=useState({xmin:-10,xmax:10,ymin:-10,ymax:10});
- const [editorTab,setEditorTab]=useState<EditorTab>("equations");const [focusedEquationId,setFocusedEquationId]=useState(1);const [suggestionSelection,setSuggestionSelection]=useState<Record<number,number>>({});const [sceneObjects,setSceneObjects]=useState<MechanicalObject[]>([]);const [nextObjectId,setNextObjectId]=useState(1);const [selectedObjectId,setSelectedObjectId]=useState<number|null>(null);
- const canvasRef=useRef<HTMLCanvasElement>(null);const drawRef=useRef<()=>void>(()=>{});const objectPropertiesRef=useRef<HTMLDivElement>(null);const equationInputsRef=useRef<Record<number,EquationInput|null>>({});const equationSelectionsRef=useRef<Record<number,{start:number;end:number}>>({});const timeRef=useRef(0);const dragRef=useRef<{kind:"pan";x:number;y:number;view:{xmin:number;xmax:number;ymin:number;ymax:number}}|{kind:"object";x:number;y:number;view:{xmin:number;xmax:number;ymin:number;ymax:number};id:number;objectX:number;objectY:number}|null>(null);const dragFrameRef=useRef<number|null>(null);const cursorFrameRef=useRef<number|null>(null);const pendingViewRef=useRef<typeof view|null>(null);const pendingObjectRef=useRef<{id:number;x:number;y:number}|null>(null);const pendingCursorRef=useRef<{x:number;y:number}|null>(null);
+ const [rows,setRows]=useState<Row[]>(()=>projectSeed.rows);const [nextId,setNextId]=useState(()=>projectSeed.nextId);
+ const [time,setTime]=useState(()=>projectSeed.time);const [duration,setDuration]=useState(()=>projectSeed.duration);const [mass,setMass]=useState(()=>projectSeed.mass);const [customVariables,setCustomVariables]=useState<Record<string,number>>(()=>projectSeed.customVariables);const [gravity,setGravity]=useState(()=>projectSeed.gravity);const [amplitude,setAmplitude]=useState(()=>projectSeed.amplitude);const [initialSpeed,setInitialSpeed]=useState(()=>projectSeed.initialSpeed);const [angularSpeed,setAngularSpeed]=useState(()=>projectSeed.angularSpeed);const [stiffness,setStiffness]=useState(()=>projectSeed.stiffness);const [phase,setPhase]=useState(()=>projectSeed.phase);const [playing,setPlaying]=useState(false);
+ const [showGrid,setShowGrid]=useState(()=>projectSeed.showGrid);const [showAxes,setShowAxes]=useState(()=>projectSeed.showAxes);const [showTrail,setShowTrail]=useState(()=>projectSeed.showTrail);const [showVelocity,setShowVelocity]=useState(()=>projectSeed.showVelocity);const [showAcceleration,setShowAcceleration]=useState(()=>projectSeed.showAcceleration);const [showForce,setShowForce]=useState(()=>projectSeed.showForce);const [showWeight,setShowWeight]=useState(()=>projectSeed.showWeight);const [showMomentum,setShowMomentum]=useState(()=>projectSeed.showMomentum);const [showEnergy,setShowEnergy]=useState(()=>projectSeed.showEnergy);const [showLabels,setShowLabels]=useState(()=>projectSeed.showLabels);
+ const [object,setObject]=useState<SandboxDisplayObject>(()=>projectSeed.object);const [expandedMeasurements,setExpandedMeasurements]=useState<string[]>([]);const [expandedScalarResults,setExpandedScalarResults]=useState<number[]>([]);const [scale,setScale]=useState(()=>projectSeed.scale);const [cursor,setCursor]=useState<{x:number;y:number}|null>(null);const [view,setView]=useState<SandboxView>(()=>projectSeed.view);
+ const [editorTab,setEditorTab]=useState<EditorTab>("equations");const [focusedEquationId,setFocusedEquationId]=useState(()=>projectSeed.rows[0]?.id??1);const [suggestionSelection,setSuggestionSelection]=useState<Record<number,number>>({});const [sceneObjects,setSceneObjects]=useState<MechanicalObject[]>(()=>projectSeed.sceneObjects);const [nextObjectId,setNextObjectId]=useState(()=>projectSeed.nextObjectId);const [selectedObjectId,setSelectedObjectId]=useState<number|null>(null);
+ const canvasRef=useRef<HTMLCanvasElement>(null);const drawRef=useRef<()=>void>(()=>{});const objectPropertiesRef=useRef<HTMLDivElement>(null);const equationInputsRef=useRef<Record<number,EquationInput|null>>({});const equationSelectionsRef=useRef<Record<number,{start:number;end:number}>>({});const timeRef=useRef(projectSeed.time);const dragRef=useRef<{kind:"pan";x:number;y:number;view:{xmin:number;xmax:number;ymin:number;ymax:number}}|{kind:"object";x:number;y:number;view:{xmin:number;xmax:number;ymin:number;ymax:number};id:number;objectX:number;objectY:number}|null>(null);const dragFrameRef=useRef<number|null>(null);const cursorFrameRef=useRef<number|null>(null);const pendingViewRef=useRef<typeof view|null>(null);const pendingObjectRef=useRef<{id:number;x:number;y:number}|null>(null);const pendingCursorRef=useRef<{x:number;y:number}|null>(null);
+ const projectSnapshot=useMemo<SandboxProject>(()=>({
+  format:"physimus-sandbox-v1",rows,nextId,time,duration,mass,customVariables,gravity,amplitude,
+  initialSpeed,angularSpeed,stiffness,phase,showGrid,showAxes,showTrail,showVelocity,
+  showAcceleration,showForce,showWeight,showMomentum,showEnergy,showLabels,object,
+  sceneObjects,nextObjectId,view,scale
+ }),[rows,nextId,time,duration,mass,customVariables,gravity,amplitude,initialSpeed,angularSpeed,stiffness,phase,showGrid,showAxes,showTrail,showVelocity,showAcceleration,showForce,showWeight,showMomentum,showEnergy,showLabels,object,sceneObjects,nextObjectId,view,scale]);
+ useEffect(()=>{
+  const timer=window.setTimeout(()=>{
+   try{window.localStorage.setItem("physimus-sandbox-project-v1",JSON.stringify(projectSnapshot));setProjectStatus(language==="ID"?"Tersimpan otomatis di browser ini":"Autosaved in this browser");}
+   catch{setProjectStatus(language==="ID"?"Penyimpanan lokal tidak tersedia":"Local storage is unavailable");}
+  },350);
+  return()=>window.clearTimeout(timer);
+ },[projectSnapshot,language]);
+ useEffect(()=>{if(!active&&playing){setTime(timeRef.current);setPlaying(false);}},[active,playing]);
  const parsed=useMemo(()=>compile(rows),[rows]);const valid=useMemo(()=>parsed.filter(x=>!x.error),[parsed]);const errors=useMemo(()=>parsed.filter(x=>x.error),[parsed]);
  const hasMotion=valid.some(x=>x.target==="x(t)"||x.target==="y(t)");
  const usedVariables=useMemo(()=>{const result=new Set<string>();valid.forEach(item=>collectVariables(item.root,result));return Array.from(result).filter(name=>!["x","t","pi","e"].includes(name)).sort();},[valid]);
@@ -622,7 +650,7 @@ export default function PhysicsSandbox({language,theme,motionLevel,renderMode}:{
  const dimensionErrors=useMemo(()=>valid.filter(equationDimensionIssue),[valid]);
  const dimensionUnverified=useMemo(()=>valid.filter(item=>equationDimensionStatus(item)==="unverified"),[valid]);
  const warning=errors.length>0||badSample||(hasMotion&&!current)||dimensionErrors.length>0||dimensionUnverified.length>0;
- useEffect(()=>{if(!playing)return;let frame=0,last=0,lastUi=0;const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches??false;const fps=reduced||motionLevel==="low"?8:12;const interval=1000/fps;const tick=(now:number)=>{if(!last)last=now;const next=timeRef.current+Math.min((now-last)/1000,.1);last=now;timeRef.current=Math.min(duration,next);if(now-lastUi>=interval||next>=duration){lastUi=now;setTime(timeRef.current);}if(next>=duration){setPlaying(false);return;}frame=requestAnimationFrame(tick);};frame=requestAnimationFrame(tick);return()=>cancelAnimationFrame(frame);},[playing,duration,motionLevel]);
+ useEffect(()=>{if(!active||!playing)return;let frame=0,last=0,lastUi=0;const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches??false;const fps=reduced||motionLevel==="low"?8:12;const interval=1000/fps;const tick=(now:number)=>{if(!last)last=now;const next=timeRef.current+Math.min((now-last)/1000,.1);last=now;timeRef.current=Math.min(duration,next);if(now-lastUi>=interval||next>=duration){lastUi=now;setTime(timeRef.current);}if(next>=duration){setPlaying(false);return;}frame=requestAnimationFrame(tick);};frame=requestAnimationFrame(tick);return()=>cancelAnimationFrame(frame);},[active,playing,duration,motionLevel]);
  useEffect(()=>{const canvas=canvasRef.current;if(!canvas)return;const ctx=canvas.getContext("2d",{alpha:false});if(!ctx)return;const draw=()=>{try{const renderTime=timeRef.current;const renderCurrent=motionAt(valid,renderTime,parameterSet);const rect=canvas.getBoundingClientRect();if(rect.width<1||rect.height<1)return;const dpr=Math.min(window.devicePixelRatio||1,renderQuality.dpr),width=rect.width,height=rect.height;const backingWidth=Math.round(width*dpr),backingHeight=Math.round(height*dpr);if(canvas.width!==backingWidth||canvas.height!==backingHeight){canvas.width=backingWidth;canvas.height=backingHeight;}ctx.setTransform(dpr,0,0,dpr,0,0);const canvasStyle=getComputedStyle(canvas),plotBg=canvasStyle.getPropertyValue("--plot-bg").trim()||(theme==="dark"?"#111d2b":"#fff"),gridMajor=canvasStyle.getPropertyValue("--plot-grid").trim()||(theme==="dark"?"#26384b":"#edf1f5"),axisColor=canvasStyle.getPropertyValue("--plot-axis").trim()||(theme==="dark"?"#70869d":"#627b94");ctx.clearRect(0,0,width,height);ctx.fillStyle=plotBg;ctx.fillRect(0,0,width,height);
   const spanX=(view.xmax-view.xmin)/scale,spanY=(view.ymax-view.ymin)/scale,mx=(view.xmax+view.xmin)/2,my=(view.ymax+view.ymin)/2,xmin=mx-spanX/2,xmax=mx+spanX/2,ymin=my-spanY/2,ymax=my+spanY/2;const left=58,right=20,top=22,bottom=40,pw=width-left-right,ph=height-top-bottom;const X=(x:number)=>left+(x-xmin)/(xmax-xmin)*pw,Y=(y:number)=>top+ph-(y-ymin)/(ymax-ymin)*ph;
   const nice=(span:number)=>{const raw=span/9,p=10**Math.floor(Math.log10(Math.max(raw,1e-9))),q=raw/p;return (q<=1?1:q<=2?2:q<=5?5:10)*p;};const dx=nice(xmax-xmin),dy=nice(ymax-ymin);
@@ -756,6 +784,42 @@ export default function PhysicsSandbox({language,theme,motionLevel,renderMode}:{
  };
  useEffect(()=>{if(!mathLiveReady)return;rows.forEach(row=>{const input=equationInputsRef.current[row.id];if(input&&isMathfield(input)&&document.activeElement!==input&&input.getValue("ascii-math")!==row.text)input.value=equationToLatex(row.text);});},[rows,mathLiveReady]);
  const reset=()=>{setTime(0);timeRef.current=0;setPlaying(false);};
+ const applyProject=(project:SandboxProject)=>{
+  setRows(project.rows);setNextId(project.nextId);setTime(project.time);timeRef.current=project.time;
+  setDuration(project.duration);setMass(project.mass);setCustomVariables(project.customVariables);
+  setGravity(project.gravity);setAmplitude(project.amplitude);setInitialSpeed(project.initialSpeed);
+  setAngularSpeed(project.angularSpeed);setStiffness(project.stiffness);setPhase(project.phase);
+  setShowGrid(project.showGrid);setShowAxes(project.showAxes);setShowTrail(project.showTrail);
+  setShowVelocity(project.showVelocity);setShowAcceleration(project.showAcceleration);
+  setShowForce(project.showForce);setShowWeight(project.showWeight);setShowMomentum(project.showMomentum);
+  setShowEnergy(project.showEnergy);setShowLabels(project.showLabels);setObject(project.object);
+  setSceneObjects(project.sceneObjects);setNextObjectId(project.nextObjectId);setSelectedObjectId(null);
+  setView(project.view);setScale(project.scale);setPlaying(false);setEditorTab("equations");
+  setFocusedEquationId(project.rows[0]?.id??1);setSuggestionSelection({});setCursor(null);
+ };
+ const resetWorkspace=()=>{applyProject(createDefaultSandboxProject());setProjectStatus(language==="ID"?"Workspace dipulihkan ke contoh awal":"Workspace restored to the starter example");};
+ const saveProject=()=>{
+  const data=new Blob([JSON.stringify(projectSnapshot,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(data);const link=document.createElement("a");
+  link.href=url;link.download="physimus-sandbox.physimus.json";document.body.appendChild(link);link.click();link.remove();
+  window.setTimeout(()=>URL.revokeObjectURL(url),1500);
+  setProjectStatus(language==="ID"?"Proyek diekspor":"Project exported");
+ };
+ const loadProject=(event:ChangeEvent<HTMLInputElement>)=>{
+  const input=event.currentTarget,file=input.files?.[0];if(!file)return;
+  if(file.size>2*1024*1024){setProjectStatus(language==="ID"?"Berkas terlalu besar (maksimal 2 MB)":"File too large (2 MB maximum)");input.value="";return;}
+  const reader=new FileReader();
+  reader.onerror=()=>{setProjectStatus(language==="ID"?"Berkas tidak dapat dibaca":"The file could not be read");input.value="";};
+  reader.onload=()=>{
+   try{
+    const parsed=parseSandboxProject(JSON.parse(String(reader.result)));
+    if(!parsed)throw new Error("Invalid Physimus Sandbox project");
+    applyProject(parsed);setProjectStatus(language==="ID"?"Proyek berhasil dimuat":"Project loaded successfully");
+   }catch{setProjectStatus(language==="ID"?"Format proyek tidak valid atau tidak didukung":"The project format is invalid or unsupported");}
+   input.value="";
+  };
+  reader.readAsText(file);
+ };
  const preset=(kind:string)=>{
   const data:Record<string,string[]>={
    circle:["x(t)=A*cos(omega*t)","y(t)=A*sin(omega*t)"],
@@ -836,7 +900,8 @@ export default function PhysicsSandbox({language,theme,motionLevel,renderMode}:{
   return "";
  };
  return <main className="sandbox-workspace">
-  <header className="sandbox-heading"><div><span className="eyebrow">PHYSIMUS / EQUATION SANDBOX</span><h1>{w.title}</h1><p>{w.hint}</p></div><div className="sandbox-heading-actions"><button className="secondary-button" onClick={exportCsv}><Download size={16}/>{w.export}</button><button className="secondary-button" onClick={()=>{setRows([{id:1,text:"",enabled:true}]);setNextId(2);reset();}}><RotateCcw size={16}/>{w.reset}</button></div></header>
+  <header className="sandbox-heading"><div><span className="eyebrow">PHYSIMUS / EQUATION SANDBOX</span><h1>{w.title}</h1><p>{w.hint}</p></div><div className="sandbox-heading-actions"><button className="secondary-button" onClick={saveProject}><Save size={16}/>{language==="ID"?"Simpan proyek":"Save project"}</button><button className="secondary-button" onClick={()=>projectInputRef.current?.click()}><Upload size={16}/>{language==="ID"?"Muat proyek":"Load project"}</button><input ref={projectInputRef} className="hidden-file" type="file" accept=".json,.physimus.json,application/json" onChange={loadProject}/><button className="secondary-button" onClick={exportCsv}><Download size={16}/>{w.export}</button><button className="secondary-button" onClick={resetWorkspace}><RotateCcw size={16}/>{language==="ID"?"Pulihkan awal":"Restore starter"}</button></div></header>
+  <div className="sandbox-project-status" role="status" aria-live="polite"><span className="ready-dot"/>{projectStatus|| (language==="ID"?"Autosimpan lokal aktif":"Local autosave enabled")}</div>
   <div className="sandbox-top-tabs" role="tablist" aria-label={w.title}>
     {(["equations","objects","examples","graph"] as EditorTab[]).map(tab=><button key={tab} role="tab" aria-selected={editorTab===tab} className={editorTab===tab?"active":""} onClick={()=>setEditorTab(tab)}>{tab==="equations"?w.tabEquations:tab==="objects"?w.tabObjects:tab==="examples"?w.tabExamples:w.tabGraph}</button>)}
   </div>
@@ -954,7 +1019,7 @@ export default function PhysicsSandbox({language,theme,motionLevel,renderMode}:{
       onContextMenu={e=>{e.preventDefault();const rect=e.currentTarget.getBoundingClientRect(),spanX=(view.xmax-view.xmin)/scale,spanY=(view.ymax-view.ymin)/scale,minX=(view.xmin+view.xmax)/2-spanX/2,minY=(view.ymin+view.ymax)/2-spanY/2,worldX=minX+(e.clientX-rect.left-58)/Math.max(1,rect.width-78)*spanX,worldY=minY+spanY-(e.clientY-rect.top-22)/Math.max(1,rect.height-62)*spanY;const nearest=sceneObjects.filter(item=>item.enabled).map(item=>({item,distance:Math.hypot(item.x-worldX,item.y-worldY)})).sort((a,b)=>a.distance-b.distance)[0];if(nearest&&nearest.distance<Math.max(spanX,spanY)*.08){setSelectedObjectId(nearest.item.id);setEditorTab("objects");}}}
       onWheel={e=>{e.preventDefault();zoom(e.deltaY<0?1.12:.89);}}
       onPointerLeave={()=>{if(!dragRef.current)setCursor(null);}}/><span className="sandbox-canvas-badge">{hasMotion?w.parametric:w.function} · SI</span><span className="sandbox-cursor">{cursor?"x "+cursor.x.toFixed(2)+" · y "+cursor.y.toFixed(2):w.inspector}</span><span className="sandbox-pan-hint">{language==="ID"?"Seret ruang kosong untuk menggeser; seret objek untuk memindahkan. Objek terkunci tidak dapat digeser.":"Drag empty space to pan; drag an object to move it. Pinned objects cannot be moved."}</span><span className="sandbox-context-hint">{language==="ID"?"Klik kanan objek untuk membuka propertinya":"Right-click an object to edit its properties"}</span></div>
-    <div className="sandbox-playback"><button className="play-control" disabled={!hasMotion||warning} onClick={()=>{if(time>=duration)reset();setPlaying(v=>!v);}}>{playing?<Pause size={18}/>:<Play size={18} fill="currentColor"/>}</button><button className="reset-control" onClick={reset}><RotateCcw size={16}/></button><div className="sandbox-timeline"><div><span>{w.time}</span><strong>{time.toFixed(2)} / {duration.toFixed(1)} s</strong></div><input type="range" min="0" max={duration} step=".01" value={time} onChange={e=>{setTime(Number(e.target.value));timeRef.current=Number(e.target.value);}}/></div><label>{w.duration}<div className="sandbox-number-unit"><input type="number" min="1" max="120" value={duration} onChange={e=>setDuration(Math.max(1,Math.min(120,Number(e.target.value)||1)))}/><small>s</small></div></label><label>{w.mass}<div className="sandbox-number-unit"><input type="number" min=".01" max="10000" step=".1" value={mass} onChange={e=>setMass(Math.max(.01,Math.min(10000,Number(e.target.value)||1)))}/><small>kg</small></div></label><label>{w.object}<select value={object} onChange={e=>setObject(e.target.value)}><option value="particle">{w.particle}</option><option value="ball">{w.ball}</option><option value="cart">{w.cart}</option><option value="satellite">{w.satellite}</option><option value="rocket">{w.rocket}</option></select></label></div>
+    <div className="sandbox-playback"><button className="play-control" disabled={!hasMotion||warning} onClick={()=>{if(time>=duration)reset();setPlaying(v=>!v);}}>{playing?<Pause size={18}/>:<Play size={18} fill="currentColor"/>}</button><button className="reset-control" onClick={reset}><RotateCcw size={16}/></button><div className="sandbox-timeline"><div><span>{w.time}</span><strong>{time.toFixed(2)} / {duration.toFixed(1)} s</strong></div><input type="range" min="0" max={duration} step=".01" value={time} onChange={e=>{setTime(Number(e.target.value));timeRef.current=Number(e.target.value);}}/></div><label>{w.duration}<div className="sandbox-number-unit"><input type="number" min="1" max="120" value={duration} onChange={e=>setDuration(Math.max(1,Math.min(120,Number(e.target.value)||1)))}/><small>s</small></div></label><label>{w.mass}<div className="sandbox-number-unit"><input type="number" min=".01" max="10000" step=".1" value={mass} onChange={e=>setMass(Math.max(.01,Math.min(10000,Number(e.target.value)||1)))}/><small>kg</small></div></label><label>{w.object}<select value={object} onChange={e=>setObject(e.target.value as SandboxDisplayObject)}><option value="particle">{w.particle}</option><option value="ball">{w.ball}</option><option value="cart">{w.cart}</option><option value="satellite">{w.satellite}</option><option value="rocket">{w.rocket}</option></select></label></div>
     <div className="sandbox-analysis">
       <strong>{language==="ID"?"Pengukuran langsung · klik untuk melihat persamaan":"Live measurements · click to inspect equations"}</strong>
       {current ? (

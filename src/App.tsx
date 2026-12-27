@@ -2,6 +2,8 @@ import { Component, Fragment, Suspense, lazy, useEffect, useMemo, useRef, useSta
 import type { ChangeEvent, CSSProperties, ErrorInfo, ReactNode } from "react";
 import katex from "katex";
 const PhysicsSandbox = lazy(() => import("./PhysicsSandbox"));
+import { formatPhysimusHash, parsePhysimusHash } from "./navigation";
+import type { PhysimusLabId, PhysimusPage } from "./navigation";
 import {
   Activity, ArrowLeft, ArrowRight, Atom, BookOpen, Check, ChevronDown,
   CircleHelp, Copy, Download, FlaskConical, Globe2, Grid3X3, Home as HomeIcon,
@@ -10,12 +12,12 @@ import {
 } from "lucide-react";
 
 type Language = "ID" | "EN";
-type Page = "discover" | "laboratory" | "learn" | "sandbox";
+type Page = PhysimusPage;
 type Theme = "light" | "dark";
 type MotionLevel = "low" | "medium" | "high";
 type RenderMode = "auto" | "performance" | "detail";
 type LayoutDensity = "comfortable" | "compact";
-type LabId = "projectile" | "mru" | "mrua" | "circular" | "energy" | "incline" | "collision" | "spring";
+type LabId = PhysimusLabId;
 type Param = { key: string; label: string; min: number; max: number; step: number; unit: string; initial: number };
 export type Point = { x: number; y: number; t: number; vx: number; vy: number; speed: number; kinetic: number; potential: number; x2?:number; vx2?:number; collisionOccurred?:boolean };
 export type Lab = {
@@ -547,7 +549,7 @@ function Header({page,setPage,language,onLanguage,theme,onTheme,fontScale,onFont
   return <header className="topbar">
     <button className="brand-button" onClick={()=>setPage("discover")} aria-label="Physimus home"><Brand/></button>
     <nav className="main-nav" aria-label="Main navigation">
-      {items.map(item=><button key={item.id} className={page===item.id?"nav-link active":"nav-link"} onClick={()=>setPage(item.id)}><item.icon size={17}/><span>{item.label}</span></button>)}
+      {items.map(item=><button key={item.id} className={page===item.id?"nav-link active":"nav-link"} aria-current={page===item.id?"page":undefined} onClick={()=>setPage(item.id)}><item.icon size={17}/><span>{item.label}</span></button>)}
     </nav>
     <div className="topbar-tools">
       <LanguageSwitch language={language} onChange={onLanguage}/>
@@ -1131,14 +1133,15 @@ function downloadFile(name:string,data:string,mime:string) {
   window.setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 
-function Laboratory({labId,language,onBack,onChoose,theme,motionLevel,renderMode}:{labId:LabId;language:Language;onBack:()=>void;onChoose:(id:LabId)=>void;theme:Theme;motionLevel:MotionLevel;renderMode:RenderMode}) {
+function Laboratory({labId,language,onBack,onChoose,theme,motionLevel,renderMode,active}:{labId:LabId;language:Language;onBack:()=>void;onChoose:(id:LabId)=>void;theme:Theme;motionLevel:MotionLevel;renderMode:RenderMode;active:boolean}) {
   const lab=labs.find(item=>item.id===labId)??labs[0];
   const w=words[language];
   const [values,setValues]=useState<Record<string,number>>(()=>Object.fromEntries(allLabParams(lab).map(p=>[p.key,p.initial])));
   const [time,setTime]=useState(0);
   const [playing,setPlaying]=useState(false);
   const [speedFactor,setSpeedFactor]=useState(1);const [focusMode,setFocusMode]=useState(false);const [expandedMetric,setExpandedMetric]=useState<string|null>(null);const [graphPan,setGraphPan]=useState({x:0,y:0});const [graphZoom,setGraphZoom]=useState(1);
-  useEffect(()=>{if(!focusMode)return;const onKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape")setFocusMode(false);};window.addEventListener("keydown",onKeyDown);return()=>window.removeEventListener("keydown",onKeyDown);},[focusMode]);
+  useEffect(()=>{if(!active||!focusMode)return;const onKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape")setFocusMode(false);};window.addEventListener("keydown",onKeyDown);return()=>window.removeEventListener("keydown",onKeyDown);},[active,focusMode]);
+  useEffect(()=>{if(!active&&playing){setTime(timeRef.current);setPlaying(false);}},[active,playing]);
   const [showGrid,setShowGrid]=useState(true);
   const [showVectors,setShowVectors]=useState(true);
   const [showTrail,setShowTrail]=useState(true);
@@ -1171,7 +1174,7 @@ function Laboratory({labId,language,onBack,onChoose,theme,motionLevel,renderMode
   },[lab.id]);
 
   useEffect(()=>{
-    if(!playing)return;
+    if(!active||!playing)return;
     let frame=0,last=0,lastUi=0;
     const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches??false;
     const fps=reduced?8:motionLevel==="low"?8:12;
@@ -1186,7 +1189,7 @@ function Laboratory({labId,language,onBack,onChoose,theme,motionLevel,renderMode
     };
     frame=requestAnimationFrame(tick);
     return()=>cancelAnimationFrame(frame);
-  },[playing,duration,speedFactor,motionLevel]);
+  },[active,playing,duration,speedFactor,motionLevel]);
 
   useEffect(()=>{
     const canvas=canvasRef.current;if(!canvas)return;
@@ -1912,9 +1915,9 @@ function LessonDiagram({id,value,stage,language}:{id:LabId;value:number;stage:nu
   <text x="24" y="181">Eₚ = {ep.toFixed(1)} J · Eₖ = {ek.toFixed(1)} J</text>
  </svg>;
 }
-function Learn({language}:{language:Language}) {
+function Learn({language,active}:{language:Language;active:boolean}) {
  const [learnFocus,setLearnFocus]=useState(false);
- useEffect(()=>{if(!learnFocus)return;const onKey=(event:KeyboardEvent)=>{if(event.key==="Escape")setLearnFocus(false);};window.addEventListener("keydown",onKey);return()=>window.removeEventListener("keydown",onKey);},[learnFocus]);
+ useEffect(()=>{if(!active||!learnFocus)return;const onKey=(event:KeyboardEvent)=>{if(event.key==="Escape")setLearnFocus(false);};window.addEventListener("keydown",onKey);return()=>window.removeEventListener("keydown",onKey);},[active,learnFocus]);
  const [selectedTopic,setSelectedTopic]=useState<LabId>("projectile");
  const [selectedChapter,setSelectedChapter]=useState(0);const [activeLessonStep,setActiveLessonStep]=useState(0);
  const control=lessonExperimentControl(selectedTopic);
@@ -1981,16 +1984,48 @@ class SandboxErrorBoundary extends Component<SandboxErrorBoundaryProps,SandboxEr
 }
 
 export default function App() {
-  const [page,setPage]=useState<Page>("discover");
+  const [initialRoute] = useState(() => typeof window !== "undefined"
+    ? parsePhysimusHash(window.location.hash)
+    : { page: "discover" as Page, labId: "projectile" as LabId });
+  const [page,setPage]=useState<Page>(initialRoute.page);
   const [language,setLanguage]=useState<Language>("ID");
-  const [selectedLab,setSelectedLab]=useState<LabId>("projectile");
+  const [selectedLab,setSelectedLab]=useState<LabId>(initialRoute.labId);
+  const [sandboxVisited,setSandboxVisited]=useState(initialRoute.page==="sandbox");
   const [theme,setTheme]=useState<Theme>(()=>{try{return localStorage.getItem("physimus-theme")==="dark"?"dark":"light";}catch{return "light";}});
   const [fontScale,setFontScale]=useState<number>(()=>{try{const value=Number(localStorage.getItem("physimus-font-scale"));return Number.isFinite(value)&&value>=.9&&value<=1.2?value:1;}catch{return 1;}});
   const [motionLevel,setMotionLevel]=useState<MotionLevel>(()=>{try{const value=localStorage.getItem("physimus-motion");return value==="low"||value==="high"?value:"medium";}catch{return "medium";}});
   const [renderMode,setRenderMode]=useState<RenderMode>(()=>{try{const value=localStorage.getItem("physimus-render-mode");return value==="performance"||value==="detail"?value:"auto";}catch{return "auto";}});
   const [density,setDensity]=useState<LayoutDensity>(()=>{try{return localStorage.getItem("physimus-density")==="compact"?"compact":"comfortable";}catch{return "comfortable";}});
   const resetPreferences=()=>{setTheme("light");setFontScale(1);setMotionLevel("medium");setRenderMode("auto");setDensity("comfortable");};
-  const openLab=(id:LabId)=>{setSelectedLab(id);setPage("laboratory");};
+  const navigatePage=(next:Page,nextLab:LabId=selectedLab)=>{
+    const targetLab=next==="laboratory"?nextLab:selectedLab;
+    if(next===page&&(next!=="laboratory"||targetLab===selectedLab))return;
+    if(typeof window!=="undefined"){
+      const nextHash=formatPhysimusHash({page:next,labId:targetLab});
+      if(window.location.hash!==nextHash)window.history.pushState({physimus:true},"",nextHash);
+      const reduceMotion=motionLevel==="low"||(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches??false);
+      window.scrollTo({top:0,behavior:reduceMotion?"auto":"smooth"});
+    }
+    if(next==="laboratory")setSelectedLab(targetLab);
+    if(next==="sandbox")setSandboxVisited(true);
+    setPage(next);
+  };
+  const openLab=(id:LabId)=>navigatePage("laboratory",id);
+  useEffect(()=>{
+    const syncRoute=()=>{
+      const route=typeof window!=="undefined"?parsePhysimusHash(window.location.hash):{page:"discover" as Page,labId:"projectile" as LabId};
+      setPage(route.page);
+      setSelectedLab(route.labId);
+      if(route.page==="sandbox")setSandboxVisited(true);
+      const canonical=formatPhysimusHash(route);
+      if(window.location.hash!==canonical)window.history.replaceState({physimus:true},"",canonical);
+    };
+    window.addEventListener("popstate",syncRoute);
+    window.addEventListener("hashchange",syncRoute);
+    const canonical=formatPhysimusHash({page,labId:selectedLab});
+    if(window.location.hash!==canonical)window.history.replaceState({physimus:true},"",canonical);
+    return()=>{window.removeEventListener("popstate",syncRoute);window.removeEventListener("hashchange",syncRoute);};
+  },[]);
   useEffect(()=>{try{localStorage.setItem("physimus-theme",theme);localStorage.setItem("physimus-font-scale",String(fontScale));localStorage.setItem("physimus-motion",motionLevel);localStorage.setItem("physimus-render-mode",renderMode);localStorage.setItem("physimus-density",density);}catch{/* Settings remain active for this session if storage is disabled. */}},[theme,fontScale,motionLevel,renderMode,density]);
   useEffect(()=>{
     document.documentElement.lang=language==="ID"?"id":"en";
@@ -2001,10 +2036,20 @@ export default function App() {
     document.querySelector('meta[property="og:description"]')?.setAttribute("content",description);
   },[language]);
   return <div className="app-root" data-theme={theme} data-motion={motionLevel} data-density={density} style={{"--font-scale":fontScale} as CSSProperties}>
-    <Header page={page} setPage={setPage} language={language} onLanguage={setLanguage} theme={theme} onTheme={setTheme} fontScale={fontScale} onFontScale={setFontScale} motionLevel={motionLevel} onMotionLevel={setMotionLevel} renderMode={renderMode} onRenderMode={setRenderMode} density={density} onDensity={setDensity} onReset={resetPreferences}/>
-    {page==="discover"&&<Discover language={language} onOpen={openLab}/>}
-    {page==="laboratory"&&<Laboratory key={selectedLab} labId={selectedLab} language={language} theme={theme} motionLevel={motionLevel} renderMode={renderMode} onBack={()=>setPage("discover")} onChoose={openLab}/>}
-    {page==="learn"&&<Learn language={language}/>}
-    {page==="sandbox"&&<SandboxErrorBoundary language={language} onBack={()=>setPage("discover")}><Suspense fallback={<main className="sandbox-workspace sandbox-loading"><span className="eyebrow">PHYSIMUS / SANDBOX</span><p>{language==="ID"?"Menyiapkan ruang eksperimen…":"Preparing the experiment workspace…"}</p></main>}><PhysicsSandbox language={language} theme={theme} motionLevel={motionLevel} renderMode={renderMode}/></Suspense></SandboxErrorBoundary>}
+    <Header page={page} setPage={navigatePage} language={language} onLanguage={setLanguage} theme={theme} onTheme={setTheme} fontScale={fontScale} onFontScale={setFontScale} motionLevel={motionLevel} onMotionLevel={setMotionLevel} renderMode={renderMode} onRenderMode={setRenderMode} density={density} onDensity={setDensity} onReset={resetPreferences}/>
+    <div className="page-stage" data-active-page={page}>
+      <section className={page==="discover"?"page-panel is-active":"page-panel"} aria-hidden={page!=="discover"} inert={page!=="discover"}>
+        <Discover language={language} onOpen={openLab}/>
+      </section>
+      <section className={page==="laboratory"?"page-panel is-active":"page-panel"} aria-hidden={page!=="laboratory"} inert={page!=="laboratory"}>
+        <Laboratory key={selectedLab} labId={selectedLab} language={language} theme={theme} motionLevel={motionLevel} renderMode={renderMode} active={page==="laboratory"} onBack={()=>navigatePage("discover")} onChoose={openLab}/>
+      </section>
+      <section className={page==="learn"?"page-panel is-active":"page-panel"} aria-hidden={page!=="learn"} inert={page!=="learn"}>
+        <Learn language={language} active={page==="learn"}/>
+      </section>
+      <section className={page==="sandbox"?"page-panel is-active":"page-panel"} aria-hidden={page!=="sandbox"} inert={page!=="sandbox"}>
+        {sandboxVisited?<SandboxErrorBoundary language={language} onBack={()=>navigatePage("discover")}><Suspense fallback={<main className="sandbox-workspace sandbox-loading"><span className="eyebrow">PHYSIMUS / SANDBOX</span><p>{language==="ID"?"Menyiapkan ruang eksperimen…":"Preparing the experiment workspace…"}</p></main>}><PhysicsSandbox language={language} theme={theme} motionLevel={motionLevel} renderMode={renderMode} active={page==="sandbox"}/></Suspense></SandboxErrorBoundary>:<main className="sandbox-workspace sandbox-loading"><span className="eyebrow">PHYSIMUS / SANDBOX</span><p>{language==="ID"?"Sandbox siap dibuka dari navigasi utama.":"Open Sandbox from the main navigation to begin."}</p></main>}
+      </section>
+    </div>
   </div>;
 }

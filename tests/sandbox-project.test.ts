@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createDefaultSandboxProject, parseSandboxProject } from "../src/sandboxProject";
+import { compile, equationDimensionStatus } from "../src/PhysicsSandbox";
 
 describe("Sandbox project persistence", () => {
   it("starts with two valid parametric equations rather than an empty editor", () => {
@@ -7,6 +8,10 @@ describe("Sandbox project persistence", () => {
     expect(project.rows).toHaveLength(2);
     expect(project.rows.every((row) => row.enabled && row.text.trim().length > 0)).toBe(true);
     expect(project.nextId).toBe(3);
+    const compiled = compile(project.rows);
+    expect(compiled).toHaveLength(2);
+    expect(compiled.every((equation) => !equation.error)).toBe(true);
+    expect(compiled.map(equationDimensionStatus)).toEqual(["valid", "valid"]);
     expect(parseSandboxProject(project)).toEqual(project);
   });
 

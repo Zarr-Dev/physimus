@@ -155,7 +155,7 @@ export function parseSandboxProject(value: unknown): SandboxProject | null {
       x: numbers.x, y: numbers.y, mass: numbers.mass, radius: numbers.radius,
       stiffness: numbers.stiffness, angle: numbers.angle, length: numbers.length,
       damping: numbers.damping, friction: numbers.friction, elasticity: numbers.elasticity,
-      enabled: raw.enabled, gravityEnabled: objectFlags.gravityEnabled, frictionEnabled: objectFlags.frictionEnabled,
+      enabled: objectFlags.enabled, gravityEnabled: objectFlags.gravityEnabled, frictionEnabled: objectFlags.frictionEnabled,
       springEnabled: objectFlags.springEnabled, rotationEnabled: objectFlags.rotationEnabled,
       pinned: objectFlags.pinned, showLabel: objectFlags.showLabel
     });

@@ -96,7 +96,7 @@ export function parseSandboxProject(value: unknown): SandboxProject | null {
     if (!isRecord(raw) || !isPositiveId(raw.id) || rowIds.has(raw.id) ||
         typeof raw.text !== "string" || raw.text.length > 1000 || !isBoolean(raw.enabled)) return null;
     rowIds.add(raw.id);
-    rows.push({ id: raw.id, text: raw.text, enabled: raw.enabled });
+    rows.push({ id: raw.id, text: raw.text, enabled: objectFlags.enabled });
   }
   if (!isPositiveId(value.nextId) || value.nextId <= Math.max(...rowIds)) return null;
 
@@ -120,7 +120,11 @@ export function parseSandboxProject(value: unknown): SandboxProject | null {
   }
 
   const displayFlags = ["showGrid","showAxes","showTrail","showVelocity","showAcceleration","showForce","showWeight","showMomentum","showEnergy","showLabels"] as const;
-  for (const key of displayFlags) if (!isBoolean(value[key])) return null;
+  const displayValues = {} as Record<(typeof displayFlags)[number], boolean>;
+  for (const key of displayFlags) {
+    if (!isBoolean(value[key])) return null;
+    displayValues[key] = value[key];
+  }
   if (typeof value.object !== "string" || !DISPLAY_OBJECTS.has(value.object as SandboxDisplayObject)) return null;
 
   if (!Array.isArray(value.sceneObjects) || value.sceneObjects.length > 100) return null;
@@ -141,15 +145,19 @@ export function parseSandboxProject(value: unknown): SandboxProject | null {
       numbers[key] = raw[key];
     }
     const boolKeys = ["enabled","gravityEnabled","frictionEnabled","springEnabled","rotationEnabled","pinned","showLabel"] as const;
-    for (const key of boolKeys) if (!isBoolean(raw[key])) return null;
+    const objectFlags = {} as Record<(typeof boolKeys)[number], boolean>;
+    for (const key of boolKeys) {
+      if (!isBoolean(raw[key])) return null;
+      objectFlags[key] = raw[key];
+    }
     sceneObjects.push({
       id: raw.id, kind: raw.kind as SandboxObjectKind,
       x: numbers.x, y: numbers.y, mass: numbers.mass, radius: numbers.radius,
       stiffness: numbers.stiffness, angle: numbers.angle, length: numbers.length,
       damping: numbers.damping, friction: numbers.friction, elasticity: numbers.elasticity,
-      enabled: raw.enabled, gravityEnabled: raw.gravityEnabled, frictionEnabled: raw.frictionEnabled,
-      springEnabled: raw.springEnabled, rotationEnabled: raw.rotationEnabled,
-      pinned: raw.pinned, showLabel: raw.showLabel
+      enabled: raw.enabled, gravityEnabled: objectFlags.gravityEnabled, frictionEnabled: objectFlags.frictionEnabled,
+      springEnabled: objectFlags.springEnabled, rotationEnabled: objectFlags.rotationEnabled,
+      pinned: objectFlags.pinned, showLabel: objectFlags.showLabel
     });
   }
   if (!isPositiveId(value.nextObjectId) || value.nextObjectId <= Math.max(0, ...objectIds)) return null;
@@ -165,10 +173,10 @@ export function parseSandboxProject(value: unknown): SandboxProject | null {
     customVariables, gravity: scalars.gravity, amplitude: scalars.amplitude,
     initialSpeed: scalars.initialSpeed, angularSpeed: scalars.angularSpeed,
     stiffness: scalars.stiffness, phase: scalars.phase,
-    showGrid: value.showGrid, showAxes: value.showAxes, showTrail: value.showTrail,
-    showVelocity: value.showVelocity, showAcceleration: value.showAcceleration,
-    showForce: value.showForce, showWeight: value.showWeight, showMomentum: value.showMomentum,
-    showEnergy: value.showEnergy, showLabels: value.showLabels,
+    showGrid: displayValues.showGrid, showAxes: displayValues.showAxes, showTrail: displayValues.showTrail,
+    showVelocity: displayValues.showVelocity, showAcceleration: displayValues.showAcceleration,
+    showForce: displayValues.showForce, showWeight: displayValues.showWeight, showMomentum: displayValues.showMomentum,
+    showEnergy: displayValues.showEnergy, showLabels: displayValues.showLabels,
     object: value.object as SandboxDisplayObject,
     sceneObjects, nextObjectId: value.nextObjectId,
     view: { xmin: value.view.xmin, xmax: value.view.xmax, ymin: value.view.ymin, ymax: value.view.ymax },

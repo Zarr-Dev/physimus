@@ -3461,3 +3461,26 @@ textarea {
     transition: none !important;
   }
 }
+
+
+/* Mobile input ergonomics and theme consistency. */
+@media (max-width: 600px) {
+  input:not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  .sandbox-equation-row input {
+    font-size: 16px;
+  }
+}
+.app-root[data-theme="dark"] .theme-quick-toggle {
+  background: #151e29;
+  border-color: #344252;
+  color: #c1ceda;
+}
+.app-root[data-theme="dark"] .theme-quick-toggle:hover {
+  background: #1b2a39;
+  border-color: #4a6680;
+  color: #b8dcfa;
+}

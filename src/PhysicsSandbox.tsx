@@ -638,7 +638,7 @@ export default function PhysicsSandbox({language,theme,motionLevel,renderMode,ac
   },350);
   return()=>window.clearTimeout(timer);
  },[projectSnapshot,language]);
- useEffect(()=>{if(!active)setPlaying(false);},[active]);
+ useEffect(()=>{if(!active&&playing){setTime(timeRef.current);setPlaying(false);}},[active,playing]);
  const parsed=useMemo(()=>compile(rows),[rows]);const valid=useMemo(()=>parsed.filter(x=>!x.error),[parsed]);const errors=useMemo(()=>parsed.filter(x=>x.error),[parsed]);
  const hasMotion=valid.some(x=>x.target==="x(t)"||x.target==="y(t)");
  const usedVariables=useMemo(()=>{const result=new Set<string>();valid.forEach(item=>collectVariables(item.root,result));return Array.from(result).filter(name=>!["x","t","pi","e"].includes(name)).sort();},[valid]);

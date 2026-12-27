@@ -1989,6 +1989,7 @@ export default function App() {
   const [page,setPage]=useState<Page>(initialRoute.page);
   const [language,setLanguage]=useState<Language>("ID");
   const [selectedLab,setSelectedLab]=useState<LabId>(initialRoute.labId);
+  const [sandboxVisited,setSandboxVisited]=useState(initialRoute.page==="sandbox");
   const [theme,setTheme]=useState<Theme>(()=>{try{return localStorage.getItem("physimus-theme")==="dark"?"dark":"light";}catch{return "light";}});
   const [fontScale,setFontScale]=useState<number>(()=>{try{const value=Number(localStorage.getItem("physimus-font-scale"));return Number.isFinite(value)&&value>=.9&&value<=1.2?value:1;}catch{return 1;}});
   const [motionLevel,setMotionLevel]=useState<MotionLevel>(()=>{try{const value=localStorage.getItem("physimus-motion");return value==="low"||value==="high"?value:"medium";}catch{return "medium";}});
@@ -2001,10 +2002,11 @@ export default function App() {
     if(typeof window!=="undefined"){
       const nextHash=formatPhysimusHash({page:next,labId:targetLab});
       if(window.location.hash!==nextHash)window.history.pushState({physimus:true},"",nextHash);
-      const reduceMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches??false;
+      const reduceMotion=motionLevel==="low"||(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches??false);
       window.scrollTo({top:0,behavior:reduceMotion?"auto":"smooth"});
     }
     if(next==="laboratory")setSelectedLab(targetLab);
+    if(next==="sandbox")setSandboxVisited(true);
     setPage(next);
   };
   const openLab=(id:LabId)=>navigatePage("laboratory",id);
@@ -2044,7 +2046,7 @@ export default function App() {
         <Learn language={language} active={page==="learn"}/>
       </section>
       <section className={page==="sandbox"?"page-panel is-active":"page-panel"} aria-hidden={page!=="sandbox"} inert={page!=="sandbox"}>
-        <SandboxErrorBoundary language={language} onBack={()=>navigatePage("discover")}><Suspense fallback={<main className="sandbox-workspace sandbox-loading"><span className="eyebrow">PHYSIMUS / SANDBOX</span><p>{language==="ID"?"Menyiapkan ruang eksperimen…":"Preparing the experiment workspace…"}</p></main>}><PhysicsSandbox language={language} theme={theme} motionLevel={motionLevel} renderMode={renderMode} active={page==="sandbox"}/></Suspense></SandboxErrorBoundary>
+        {sandboxVisited?<SandboxErrorBoundary language={language} onBack={()=>navigatePage("discover")}><Suspense fallback={<main className="sandbox-workspace sandbox-loading"><span className="eyebrow">PHYSIMUS / SANDBOX</span><p>{language==="ID"?"Menyiapkan ruang eksperimen…":"Preparing the experiment workspace…"}</p></main>}><PhysicsSandbox language={language} theme={theme} motionLevel={motionLevel} renderMode={renderMode} active={page==="sandbox"}/></Suspense></SandboxErrorBoundary>:<main className="sandbox-workspace sandbox-loading"><span className="eyebrow">PHYSIMUS / SANDBOX</span><p>{language==="ID"?"Sandbox siap dibuka dari navigasi utama.":"Open Sandbox from the main navigation to begin."}</p></main>}
       </section>
     </div>
   </div>;

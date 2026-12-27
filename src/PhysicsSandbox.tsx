@@ -572,7 +572,6 @@ const sandboxLatexCache=new Map<string,string>();
 function renderSandboxLatex(value:string){const cached=sandboxLatexCache.get(value);if(cached)return cached;let html:string;try{html=katex.renderToString(value,{throwOnError:false,strict:"ignore",trust:false});}catch{html="<span class=\"math-render-error\">LaTeX error</span>";}if(sandboxLatexCache.size>=500){const first=sandboxLatexCache.keys().next().value;if(first!==undefined)sandboxLatexCache.delete(first);}sandboxLatexCache.set(value,html);return html;}
 function SandboxMath({value}:{value:string}){const html=useMemo(()=>renderSandboxLatex(value),[value]);return <span className="sandbox-example-math" dangerouslySetInnerHTML={{__html:html}}/>;}
 
-export default 
 function localizedSandboxError(message:string|undefined,language:Language):string {
  if(!message)return "";
  if(language==="ID")return message;
@@ -590,7 +589,7 @@ function localizedSandboxError(message:string|undefined,language:Language):strin
  for(const [pattern,replacement] of rules)if(pattern.test(message))return message.replace(pattern,replacement);
  return message;
 }
-function PhysicsSandbox({language,theme,motionLevel,renderMode}:{language:Language;theme:"light"|"dark";motionLevel:"low"|"medium"|"high";renderMode:"auto"|"performance"|"detail"}){
+export default function PhysicsSandbox({language,theme,motionLevel,renderMode}:{language:Language;theme:"light"|"dark";motionLevel:"low"|"medium"|"high";renderMode:"auto"|"performance"|"detail"}){
  const w=copy[language];
  const [mathLiveReady,setMathLiveReady]=useState(()=>typeof customElements!=="undefined"&&!!customElements.get("math-field"));
  const [mathLiveFailed,setMathLiveFailed]=useState(false);

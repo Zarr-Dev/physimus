@@ -110,7 +110,7 @@ export function parseSandboxProject(value: unknown): SandboxProject | null {
     if (!isFiniteIn(value[key], min, max)) return null;
     scalars[key] = value[key];
   }
-  if (scalars.time > scalars.duration) scalars.time = scalars.duration;
+  if (scalars.time > scalars.duration) return null;
 
   if (!isRecord(value.customVariables) || Object.keys(value.customVariables).length > 50) return null;
   const customVariables: Record<string, number> = {};
